@@ -1,0 +1,607 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Update Payment Status - Booking #{{ booking.booking_reference }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-status-container {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .payment-header {
+        background: linear-gradient(135deg, var(--info), #3b82f6);
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        padding: 2rem;
+        color: white;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .payment-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+
+    .payment-header i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .payment-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .payment-header p {
+        opacity: 0.95;
+        position: relative;
+        z-index: 1;
+    }
+
+    .payment-card {
+        background: white;
+        border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+        padding: 2.5rem;
+        box-shadow: var(--shadow-xl);
+        margin-bottom: 2rem;
+    }
+
+    .current-status {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #667eea0a, #764ba20a);
+        border-radius: var(--radius-lg);
+        margin-bottom: 2rem;
+    }
+
+    .status-label {
+        color: var(--gray-600);
+        font-weight: 500;
+    }
+
+    .status-value {
+        font-size: 1.25rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .payment-summary {
+        background: white;
+        border: 2px solid var(--gray-200);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px dashed var(--gray-300);
+    }
+
+    .summary-row:last-child {
+        border-bottom: none;
+    }
+
+    .summary-row.total {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary);
+        padding-top: 1rem;
+        margin-top: 0.5rem;
+        border-top: 2px solid var(--gray-300);
+    }
+
+    .status-options {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin: 2rem 0;
+    }
+
+    .status-option {
+        position: relative;
+        cursor: pointer;
+    }
+
+    .status-option input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+    }
+
+    .option-card {
+        padding: 1.5rem 1rem;
+        text-align: center;
+        border: 2px solid var(--gray-200);
+        border-radius: var(--radius);
+        transition: all 0.3s;
+    }
+
+    .status-option input[type="radio"]:checked + .option-card {
+        border-color: var(--primary);
+        background: linear-gradient(135deg, #667eea0a, #764ba20a);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+    }
+
+    .option-card i {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .option-card i.paid { color: var(--success); }
+    .option-card i.partial { color: var(--warning); }
+    .option-card i.unpaid { color: var(--danger); }
+
+    .option-card span {
+        font-weight: 500;
+        color: var(--gray-700);
+    }
+
+    .payment-history {
+        max-height: 300px;
+        overflow-y: auto;
+        margin: 2rem 0;
+    }
+
+    .history-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: var(--gray-50);
+        border-radius: var(--radius);
+        margin-bottom: 0.5rem;
+        animation: slideInRight 0.3s;
+    }
+
+    .history-date {
+        color: var(--gray-600);
+        font-size: 0.875rem;
+    }
+
+    .history-amount {
+        font-weight: 600;
+        color: var(--gray-800);
+    }
+
+    .history-method {
+        padding: 0.25rem 0.5rem;
+        background: var(--gray-200);
+        border-radius: var(--radius-sm);
+        font-size: 0.75rem;
+    }
+
+    .quick-amounts {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin: 1rem 0;
+    }
+
+    .quick-amount {
+        padding: 0.5rem 1rem;
+        background: var(--gray-100);
+        border: 1px solid var(--gray-300);
+        border-radius: var(--radius-full);
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 0.875rem;
+    }
+
+    .quick-amount:hover {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+
+    .receipt-upload {
+        margin: 2rem 0;
+    }
+
+    .upload-area {
+        border: 2px dashed var(--gray-300);
+        border-radius: var(--radius);
+        padding: 2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .upload-area:hover {
+        border-color: var(--primary);
+        background: var(--gray-50);
+    }
+
+    .upload-area i {
+        font-size: 2rem;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn-update {
+        flex: 1;
+        padding: 1rem;
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        color: white;
+        border: none;
+        border-radius: var(--radius);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-update:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .notification-preferences {
+        margin-top: 2rem;
+        padding: 1rem;
+        background: var(--gray-50);
+        border-radius: var(--radius);
+    }
+
+    @media (max-width: 768px) {
+        .payment-card {
+            padding: 1.5rem;
+        }
+
+        .status-options {
+            grid-template-columns: 1fr;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .quick-amounts {
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payment-status-container">
+    <!-- Payment Status Header -->
+    <div class="payment-header">
+        <i class="fas fa-credit-card"></i>
+        <h1>Update Payment Status</h1>
+        <p>Booking #{{ booking.booking_reference }}</p>
+    </div>
+
+    <!-- Main Card -->
+    <div class="payment-card">
+        <!-- Current Status -->
+        <div class="current-status">
+            <span class="status-label">Current Payment Status:</span>
+            <span class="status-value">
+                <span class="badge badge-{{ booking.payment_status }}" style="font-size: 1rem; padding: 0.5rem 1rem;">
+                    {{ booking.get_payment_status_display }}
+                </span>
+            </span>
+        </div>
+
+        <!-- Payment Summary -->
+        <div class="payment-summary">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                <h4>Payment Summary</h4>
+                <span>Booking Date: {{ booking.booking_date|date:"M d, Y" }}</span>
+            </div>
+
+            <div class="summary-row">
+                <span>Total Amount</span>
+                <span>{{ booking.total_price }} TZS</span>
+            </div>
+
+            <div class="summary-row">
+                <span>Paid Amount</span>
+                <span>
+                    {% with paid_total=booking.payments.all|dictsort:"amount" %}
+                        {{ paid_total|length }} TZS
+                    {% endwith %}
+                </span>
+            </div>
+
+            <div class="summary-row">
+                <span>Remaining Balance</span>
+                <span id="remainingBalance">{{ booking.total_price }} TZS</span>
+            </div>
+
+            <div class="summary-row total">
+                <span>New Status</span>
+                <span id="newStatusDisplay">-</span>
+            </div>
+        </div>
+
+        <!-- Payment History -->
+        {% if booking.payments.all %}
+        <div class="payment-history">
+            <h4 style="margin-bottom: 1rem;">Payment History</h4>
+            {% for payment in booking.payments.all %}
+            <div class="history-item">
+                <div>
+                    <div class="history-date">{{ payment.payment_date|date:"M d, Y H:i" }}</div>
+                    <span class="history-method">{{ payment.get_payment_method_display }}</span>
+                </div>
+                <div class="history-amount">{{ payment.amount }} TZS</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Update Payment Status Form -->
+        <form method="post" id="paymentStatusForm" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- Payment Status Options -->
+            <div class="status-options">
+                <label class="status-option">
+                    <input type="radio" name="payment_status" value="paid" {% if booking.payment_status == 'paid' %}checked{% endif %}>
+                    <div class="option-card">
+                        <i class="fas fa-check-circle paid"></i>
+                        <span>Paid</span>
+                    </div>
+                </label>
+
+                <label class="status-option">
+                    <input type="radio" name="payment_status" value="partial" {% if booking.payment_status == 'partial' %}checked{% endif %}>
+                    <div class="option-card">
+                        <i class="fas fa-adjust partial"></i>
+                        <span>Partial</span>
+                    </div>
+                </label>
+
+                <label class="status-option">
+                    <input type="radio" name="payment_status" value="unpaid" {% if booking.payment_status == 'unpaid' %}checked{% endif %}>
+                    <div class="option-card">
+                        <i class="fas fa-times-circle unpaid"></i>
+                        <span>Unpaid</span>
+                    </div>
+                </label>
+            </div>
+
+            <!-- Conditional Fields -->
+            <div id="partialPaymentFields" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">Amount Paid (TZS)</label>
+                    <input type="number" class="form-control" name="partial_amount" id="partialAmount" min="0" max="{{ booking.total_price }}">
+                    
+                    <!-- Quick Amount Selectors -->
+                    <div class="quick-amounts">
+                        <span class="quick-amount" onclick="setAmount({{ booking.total_price|floatformat:0 }})">Full Amount</span>
+                        <span class="quick-amount" onclick="setAmount({{ booking.total_price|floatformat:0 }} / 2)">50%</span>
+                        <span class="quick-amount" onclick="setAmount({{ booking.total_price|floatformat:0 }} / 4)">25%</span>
+                        <span class="quick-amount" onclick="setAmount({{ booking.total_price|floatformat:0 }} * 0.75)">75%</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Payment Method</label>
+                    <select class="form-control" name="payment_method">
+                        <option value="cash">Cash</option>
+                        <option value="card">Credit Card</option>
+                        <option value="mobile">Mobile Money</option>
+                        <option value="bank">Bank Transfer</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Receipt Upload -->
+            <div class="receipt-upload">
+                <h4 style="margin-bottom: 1rem;">Payment Receipt</h4>
+                <div class="upload-area" id="receiptUploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Click or drag receipt to upload</p>
+                    <p style="font-size: 0.875rem; color: var(--gray-500);">Supported: JPG, PNG, PDF (Max 5MB)</p>
+                    <input type="file" name="receipt" id="receipt" accept=".jpg,.jpeg,.png,.pdf">
+                </div>
+                <div class="file-list" id="receiptFileList"></div>
+            </div>
+
+            <!-- Additional Notes -->
+            <div class="form-group">
+                <label class="form-label">Notes</label>
+                <textarea class="form-control" name="notes" rows="3" placeholder="Add any notes about this payment update..."></textarea>
+            </div>
+
+            <!-- Notification Preferences -->
+            <div class="notification-preferences">
+                <h4 style="margin-bottom: 1rem;">Notify Guest</h4>
+                <div style="display: flex; gap: 1rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem;">
+                        <input type="checkbox" name="notify_email" checked>
+                        <i class="fas fa-envelope"></i> Email
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem;">
+                        <input type="checkbox" name="notify_sms">
+                        <i class="fas fa-sms"></i> SMS
+                    </label>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button type="submit" class="btn-update" id="updateButton">
+                    <i class="fas fa-sync-alt"></i>
+                    Update Payment Status
+                </button>
+                <a href="{% url 'bookings:booking_detail' booking.id %}" class="btn btn-secondary btn-lg" style="flex: 1;">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Payment Tips -->
+    <div style="background: white; border-radius: var(--radius); padding: 1rem; margin-top: 1rem;">
+        <h5 style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+            <i class="fas fa-lightbulb" style="color: var(--warning);"></i>
+            Payment Tips
+        </h5>
+        <ul style="color: var(--gray-600); font-size: 0.875rem; margin-left: 1.5rem;">
+            <li>Select "Paid" only when full payment is received</li>
+            <li>Use "Partial" for deposits or installment payments</li>
+            <li>Upload receipt as proof of payment</li>
+            <li>The guest will be notified of payment status changes</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    // Toggle partial payment fields
+    const statusRadios = document.querySelectorAll('input[name="payment_status"]');
+    const partialFields = document.getElementById('partialPaymentFields');
+    
+    statusRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.value === 'partial') {
+                partialFields.style.display = 'block';
+                partialFields.classList.add('animate__animated', 'animate__fadeIn');
+            } else {
+                partialFields.style.display = 'none';
+            }
+            updateStatusDisplay();
+        });
+    });
+
+    // Update status display
+    function updateStatusDisplay() {
+        const selected = document.querySelector('input[name="payment_status"]:checked');
+        const display = document.getElementById('newStatusDisplay');
+        
+        if (selected) {
+            let text = selected.value;
+            if (selected.value === 'partial') {
+                const amount = document.getElementById('partialAmount')?.value || '0';
+                text += ` (${amount} TZS)`;
+            }
+            display.textContent = text.charAt(0).toUpperCase() + text.slice(1);
+        }
+    }
+
+    // Set quick amount
+    function setAmount(amount) {
+        document.getElementById('partialAmount').value = Math.round(amount);
+        updateStatusDisplay();
+    }
+
+    // Calculate remaining balance
+    function calculateRemaining() {
+        const total = {{ booking.total_price }};
+        const paid = {% with paid_total=booking.payments.all|dictsort:"amount" %}{{ paid_total|length|default:0 }}{% endwith %};
+        const partialAmount = parseFloat(document.getElementById('partialAmount')?.value) || 0;
+        const remaining = total - paid - partialAmount;
+        
+        document.getElementById('remainingBalance').textContent = remaining.toFixed(2) + ' TZS';
+    }
+
+    // Add event listeners
+    document.getElementById('partialAmount')?.addEventListener('input', function() {
+        updateStatusDisplay();
+        calculateRemaining();
+    });
+
+    // File upload handling
+    document.getElementById('receipt')?.addEventListener('change', function(e) {
+        const fileList = document.getElementById('receiptFileList');
+        fileList.innerHTML = '';
+        
+        for (let file of this.files) {
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item';
+            fileItem.innerHTML = `
+                <div>
+                    <i class="fas fa-file-${file.type.includes('pdf') ? 'pdf' : 'image'}"></i>
+                    ${file.name} (${(file.size / 1024).toFixed(2)} KB)
+                </div>
+                <i class="fas fa-times remove-file" onclick="this.parentElement.remove()"></i>
+            `;
+            fileList.appendChild(fileItem);
+        }
+    });
+
+    // Form validation
+    document.getElementById('paymentStatusForm').addEventListener('submit', function(e) {
+        const selectedStatus = document.querySelector('input[name="payment_status"]:checked');
+        
+        if (!selectedStatus) {
+            e.preventDefault();
+            showToast('Please select a payment status', 'error');
+            return;
+        }
+
+        if (selectedStatus.value === 'partial') {
+            const amount = document.getElementById('partialAmount').value;
+            if (!amount || amount <= 0) {
+                e.preventDefault();
+                showToast('Please enter a valid partial amount', 'error');
+                return;
+            }
+            
+            const total = {{ booking.total_price }};
+            if (amount > total) {
+                e.preventDefault();
+                showToast('Partial amount cannot exceed total amount', 'error');
+                return;
+            }
+        }
+    });
+
+    // Loading state
+    document.getElementById('paymentStatusForm').addEventListener('submit', function() {
+        const btn = document.getElementById('updateButton');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+        btn.disabled = true;
+    });
+
+    // Initialize
+    updateStatusDisplay();
+    calculateRemaining();
+
+    // Show confirmation for full payment
+    document.querySelector('input[value="paid"]').addEventListener('change', function() {
+        if (this.checked) {
+            const remaining = parseFloat(document.getElementById('remainingBalance').textContent);
+            if (remaining > 0) {
+                if (!confirm('Warning: Setting status to "Paid" with remaining balance. Continue?')) {
+                    document.querySelector('input[value="partial"]').checked = true;
+                    partialFields.style.display = 'block';
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

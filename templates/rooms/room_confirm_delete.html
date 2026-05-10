@@ -1,0 +1,750 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delete Room {{ room.room_number }} - Hotel Booking{% endblock %}
+
+{% block extra_css %}
+<style>
+    .delete-container {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .delete-header {
+        background: linear-gradient(135deg, var(--danger), #f87171);
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        padding: 2rem;
+        color: white;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .delete-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+
+    .delete-header i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .delete-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .delete-header p {
+        opacity: 0.95;
+        font-size: 1.1rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .delete-card {
+        background: white;
+        border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+        padding: 2.5rem;
+        box-shadow: var(--shadow-xl);
+        margin-bottom: 2rem;
+    }
+
+    .warning-box {
+        background: #fff3cd;
+        border: 1px solid #ffeeba;
+        color: #856404;
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .warning-box i {
+        font-size: 2rem;
+    }
+
+    .warning-content h4 {
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .warning-content p {
+        font-size: 0.875rem;
+        opacity: 0.9;
+    }
+
+    .room-preview {
+        background: linear-gradient(135deg, #667eea0a, #764ba20a);
+        border-radius: var(--radius-lg);
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 2px solid var(--gray-200);
+    }
+
+    .room-preview-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .room-preview-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--gray-800);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .room-preview-content {
+        display: flex;
+        gap: 2rem;
+        align-items: center;
+    }
+
+    @media (max-width: 640px) {
+        .room-preview-content {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+
+    .room-image-large {
+        width: 150px;
+        height: 150px;
+        border-radius: var(--radius);
+        background-size: cover;
+        background-position: center;
+        border: 3px solid white;
+        box-shadow: var(--shadow);
+    }
+
+    .room-details-large {
+        flex: 1;
+    }
+
+    .room-number-large {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .room-type-large {
+        font-size: 1.1rem;
+        color: var(--gray-600);
+        margin-bottom: 0.5rem;
+    }
+
+    .room-meta {
+        display: flex;
+        gap: 1.5rem;
+        margin-top: 1rem;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--gray-600);
+        font-size: 0.875rem;
+    }
+
+    .meta-item i {
+        color: var(--primary);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: var(--gray-50);
+        border-radius: var(--radius);
+        padding: 1.5rem 1rem;
+        text-align: center;
+        border: 1px solid var(--gray-200);
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--gray-800);
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        color: var(--gray-600);
+        font-size: 0.875rem;
+    }
+
+    .stat-card.warning .stat-value {
+        color: var(--danger);
+    }
+
+    .stat-card.success .stat-value {
+        color: var(--success);
+    }
+
+    .booking-list {
+        max-height: 200px;
+        overflow-y: auto;
+        margin: 1rem 0;
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius);
+    }
+
+    .booking-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--gray-200);
+    }
+
+    .booking-item:last-child {
+        border-bottom: none;
+    }
+
+    .booking-ref {
+        font-weight: 600;
+        color: var(--gray-800);
+    }
+
+    .booking-dates {
+        font-size: 0.875rem;
+        color: var(--gray-600);
+    }
+
+    .booking-status {
+        font-size: 0.75rem;
+    }
+
+    .impact-analysis {
+        background: var(--gray-50);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .impact-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--gray-200);
+    }
+
+    .impact-item:last-child {
+        border-bottom: none;
+    }
+
+    .impact-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--gray-200);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--gray-700);
+    }
+
+    .impact-text {
+        flex: 1;
+    }
+
+    .impact-title {
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 0.25rem;
+    }
+
+    .impact-description {
+        font-size: 0.875rem;
+        color: var(--gray-600);
+    }
+
+    .confirmation-checkbox {
+        background: white;
+        border: 2px solid var(--gray-200);
+        border-radius: var(--radius);
+        padding: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .checkbox-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        cursor: pointer;
+    }
+
+    .checkbox-wrapper input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+    }
+
+    .checkbox-wrapper span {
+        color: var(--gray-700);
+        font-weight: 500;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn-delete {
+        flex: 2;
+        padding: 1rem;
+        background: linear-gradient(135deg, var(--danger), #f87171);
+        color: white;
+        border: none;
+        border-radius: var(--radius);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-delete:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .btn-delete:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .btn-cancel {
+        flex: 1;
+        padding: 1rem;
+        background: white;
+        color: var(--gray-700);
+        border: 2px solid var(--gray-300);
+        border-radius: var(--radius);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        text-decoration: none;
+    }
+
+    .btn-cancel:hover {
+        background: var(--gray-100);
+        border-color: var(--gray-400);
+    }
+
+    .alternative-actions {
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 2px solid var(--gray-200);
+        text-align: center;
+    }
+
+    .alternative-actions h5 {
+        margin-bottom: 1rem;
+        color: var(--gray-700);
+    }
+
+    .action-links {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .action-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        background: var(--gray-100);
+        border-radius: var(--radius-full);
+        color: var(--gray-700);
+        text-decoration: none;
+        transition: all 0.3s;
+    }
+
+    .action-link:hover {
+        background: var(--primary);
+        color: white;
+    }
+
+    @media (max-width: 768px) {
+        .delete-card {
+            padding: 1.5rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .action-links {
+            flex-direction: column;
+        }
+
+        .action-link {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="delete-container">
+    <!-- Delete Header -->
+    <div class="delete-header">
+        <i class="fas fa-exclamation-triangle"></i>
+        <h1>Delete Room</h1>
+        <p>Room {{ room.room_number }} - {{ room.get_room_type_display }}</p>
+    </div>
+
+    <!-- Delete Card -->
+    <div class="delete-card">
+        <!-- Warning Box -->
+        <div class="warning-box">
+            <i class="fas fa-exclamation-circle"></i>
+            <div class="warning-content">
+                <h4>Warning: This action cannot be undone!</h4>
+                <p>Deleting this room will permanently remove it from the system and may affect existing bookings.</p>
+            </div>
+        </div>
+
+        <!-- Room Preview -->
+        <div class="room-preview">
+            <div class="room-preview-header">
+                <span class="room-preview-title">
+                    <i class="fas fa-door-open"></i>
+                    Room to be deleted
+                </span>
+                <span class="badge badge-{{ room.is_available|yesno:'success,danger' }}">
+                    {% if room.is_available %}Available{% else %}Unavailable{% endif %}
+                </span>
+            </div>
+
+            <div class="room-preview-content">
+                <div class="room-image-large" style="background-image: url('{% if room.image %}{{ room.image.url }}{% else %}https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80{% endif %}')"></div>
+                <div class="room-details-large">
+                    <div class="room-number-large">Room {{ room.room_number }}</div>
+                    <div class="room-type-large">{{ room.get_room_type_display }}</div>
+                    
+                    <div class="room-meta">
+                        <span class="meta-item">
+                            <i class="fas fa-users"></i> {{ room.capacity }} Guests
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-tag"></i> {{ room.price_per_night }} TZS/night
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-calendar"></i> Added {{ room.created_at|date:"M d, Y" }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ total_bookings }}</div>
+                <div class="stat-label">Total Bookings</div>
+            </div>
+            <div class="stat-card {% if active_bookings > 0 %}warning{% else %}success{% endif %}">
+                <div class="stat-value">{{ active_bookings }}</div>
+                <div class="stat-label">Active Bookings</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ revenue|default:'0' }} TZS</div>
+                <div class="stat-label">Total Revenue</div>
+            </div>
+        </div>
+
+        <!-- Impact Analysis -->
+        <div class="impact-analysis">
+            <h4 style="margin-bottom: 1rem;">Impact Analysis</h4>
+            
+            <div class="impact-item">
+                <div class="impact-icon">
+                    <i class="fas fa-calendar-times"></i>
+                </div>
+                <div class="impact-text">
+                    <div class="impact-title">Active Bookings</div>
+                    <div class="impact-description">
+                        {% if active_bookings > 0 %}
+                            This room has {{ active_bookings }} active booking(s) that will be affected.
+                            Consider reassigning or notifying guests before deletion.
+                        {% else %}
+                            No active bookings found for this room.
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="impact-item">
+                <div class="impact-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="impact-text">
+                    <div class="impact-title">Future Revenue</div>
+                    <div class="impact-description">
+                        Deleting this room will result in loss of potential future revenue.
+                    </div>
+                </div>
+            </div>
+
+            <div class="impact-item">
+                <div class="impact-icon">
+                    <i class="fas fa-history"></i>
+                </div>
+                <div class="impact-text">
+                    <div class="impact-title">Historical Data</div>
+                    <div class="impact-description">
+                        All booking history for this room will be affected.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Bookings List -->
+        {% if active_bookings > 0 %}
+        <div style="margin-bottom: 2rem;">
+            <h4 style="margin-bottom: 1rem;">Active Bookings</h4>
+            <div class="booking-list">
+                {% for booking in active_bookings_list %}
+                <div class="booking-item">
+                    <div>
+                        <div class="booking-ref">#{{ booking.booking_reference }}</div>
+                        <div class="booking-dates">
+                            {{ booking.check_in|date:"M d" }} - {{ booking.check_out|date:"M d" }}
+                        </div>
+                    </div>
+                    <div>
+                        <span class="badge badge-{{ booking.status }}">{{ booking.get_status_display }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Confirmation Form -->
+        <form method="post" id="deleteForm">
+            {% csrf_token %}
+
+            <!-- Confirmation Checkbox -->
+            <div class="confirmation-checkbox">
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" id="confirmDelete" required>
+                    <span>I understand that this action is permanent and cannot be undone</span>
+                </label>
+            </div>
+
+            <!-- Additional Confirmation for rooms with bookings -->
+            {% if active_bookings > 0 %}
+            <div class="confirmation-checkbox">
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" id="confirmBookings" required>
+                    <span>I acknowledge that {{ active_bookings }} active booking(s) will be affected</span>
+                </label>
+            </div>
+            {% endif %}
+
+            <!-- Reason for deletion (optional) -->
+            <div class="form-group">
+                <label class="form-label">Reason for deletion (optional)</label>
+                <textarea class="form-control" name="reason" rows="3" placeholder="Please provide a reason for deleting this room..."></textarea>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button type="submit" class="btn-delete" id="deleteBtn" disabled>
+                    <i class="fas fa-trash-alt"></i>
+                    Permanently Delete Room
+                </button>
+                <a href="{% url 'rooms:room_detail' room.id %}" class="btn-cancel">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </a>
+            </div>
+        </form>
+
+        <!-- Alternative Actions -->
+        <div class="alternative-actions">
+            <h5>Consider these alternatives instead:</h5>
+            <div class="action-links">
+                <a href="{% url 'rooms:edit_room' room.id %}" class="action-link">
+                    <i class="fas fa-edit"></i> Edit Room
+                </a>
+                <a href="{% url 'rooms:toggle_availability' room.id %}" class="action-link">
+                    <i class="fas fa-sync-alt"></i> 
+                    {% if room.is_available %}Mark Unavailable{% else %}Mark Available{% endif %}
+                </a>
+                <a href="{% url 'rooms:room_list' %}" class="action-link">
+                    <i class="fas fa-list"></i> View All Rooms
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Section -->
+    <div style="background: white; border-radius: var(--radius); padding: 1rem; margin-top: 1rem;">
+        <h5 style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+            <i class="fas fa-question-circle" style="color: var(--primary);"></i>
+            Need Assistance?
+        </h5>
+        <p style="color: var(--gray-600); font-size: 0.875rem;">
+            If you're unsure about deleting this room, consider marking it as unavailable instead.
+            This will prevent new bookings while preserving the room data.
+            Contact your system administrator if you need help.
+        </p>
+    </div>
+</div>
+
+<script>
+    // Enable delete button only when checkboxes are checked
+    const confirmDelete = document.getElementById('confirmDelete');
+    const confirmBookings = document.getElementById('confirmBookings');
+    const deleteBtn = document.getElementById('deleteBtn');
+
+    function updateDeleteButton() {
+        if (confirmDelete.checked) {
+            if (confirmBookings) {
+                deleteBtn.disabled = !confirmBookings.checked;
+            } else {
+                deleteBtn.disabled = false;
+            }
+        } else {
+            deleteBtn.disabled = true;
+        }
+    }
+
+    confirmDelete.addEventListener('change', updateDeleteButton);
+    if (confirmBookings) {
+        confirmBookings.addEventListener('change', updateDeleteButton);
+    }
+
+    // Loading state on submit
+    document.getElementById('deleteForm').addEventListener('submit', function() {
+        deleteBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+        deleteBtn.disabled = true;
+    });
+
+    // Double confirmation for rooms with active bookings
+    {% if active_bookings > 0 %}
+    document.getElementById('deleteForm').addEventListener('submit', function(e) {
+        if (!confirm('WARNING: This room has {{ active_bookings }} active booking(s). Are you absolutely sure you want to delete it?')) {
+            e.preventDefault();
+            deleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i> Permanently Delete Room';
+            deleteBtn.disabled = false;
+        }
+    });
+    {% endif %}
+
+    // Countdown timer for safety (optional)
+    let safetyTimer = 5;
+    let timerInterval;
+
+    function startSafetyTimer() {
+        if (confirmDelete.checked && (!confirmBookings || confirmBookings.checked)) {
+            if (safetyTimer > 0) {
+                deleteBtn.innerHTML = `<i class="fas fa-hourglass-half"></i> Wait ${safetyTimer}s`;
+                deleteBtn.disabled = true;
+                safetyTimer--;
+                timerInterval = setTimeout(startSafetyTimer, 1000);
+            } else {
+                deleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i> Permanently Delete Room';
+                deleteBtn.disabled = false;
+                clearTimeout(timerInterval);
+            }
+        }
+    }
+
+    // Reset timer when checkboxes change
+    function resetTimer() {
+        safetyTimer = 5;
+        clearTimeout(timerInterval);
+        if (confirmDelete.checked && (!confirmBookings || confirmBookings.checked)) {
+            startSafetyTimer();
+        }
+    }
+
+    confirmDelete.addEventListener('change', resetTimer);
+    if (confirmBookings) {
+        confirmBookings.addEventListener('change', resetTimer);
+    }
+
+    // Keyboard shortcut: Alt + D to focus delete button
+    document.addEventListener('keydown', function(e) {
+        if (e.altKey && e.key === 'd') {
+            e.preventDefault();
+            if (!deleteBtn.disabled) {
+                deleteBtn.focus();
+            }
+        }
+    });
+
+    // Show tooltip with keyboard shortcut
+    deleteBtn.title = 'Press Alt + D to delete';
+
+    // Reason field character counter
+    const reasonField = document.querySelector('textarea[name="reason"]');
+    if (reasonField) {
+        const counter = document.createElement('div');
+        counter.className = 'form-text';
+        counter.style.textAlign = 'right';
+        reasonField.parentNode.appendChild(counter);
+
+        reasonField.addEventListener('input', function() {
+            const remaining = 500 - this.value.length;
+            counter.innerHTML = `<i class="fas fa-text-height"></i> ${remaining} characters remaining`;
+            if (remaining < 50) {
+                counter.style.color = 'var(--warning)';
+            } else {
+                counter.style.color = 'var(--gray-500)';
+            }
+        });
+    }
+
+    // Analytics tracking (optional)
+    function trackDeletionAttempt() {
+        console.log('User attempting to delete room {{ room.room_number }}');
+        // You can integrate with Google Analytics here
+    }
+
+    deleteBtn.addEventListener('click', trackDeletionAttempt);
+</script>
+{% endblock %}

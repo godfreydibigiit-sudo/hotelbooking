@@ -1,0 +1,1067 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - VETA Booking Hotel{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ===== HERO SECTION ===== */
+    .hero {
+        background: linear-gradient(135deg, rgba(0, 128, 128, 0.85), rgba(0, 102, 102, 0.85)), 
+                    url('https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80');
+        background-size: cover;
+        background-position: center;
+        min-height: 500px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: var(--white);
+        margin: -2rem -5% 2rem;
+        position: relative;
+        overflow: hidden;
+        padding: 3rem 1rem;
+        animation: gradientShift 15s ease infinite;
+        background-blend-mode: overlay;
+    }
+
+    @keyframes gradientShift {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+    }
+
+    .hero::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: rotate 30s linear infinite;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .hero-content {
+        max-width: 900px;
+        padding: 2rem;
+        animation: fadeInUp 1s ease;
+        position: relative;
+        z-index: 1;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .hero h1 {
+        font-size: clamp(2rem, 5vw, 4rem);
+        margin-bottom: 1rem;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        font-weight: 800;
+        letter-spacing: -0.5px;
+    }
+
+    .hero p {
+        font-size: clamp(1rem, 2.5vw, 1.5rem);
+        margin-bottom: 2rem;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        opacity: 0.95;
+    }
+
+    /* ===== SEARCH BOX ===== */
+    .search-container {
+        max-width: 800px;
+        margin: -3rem auto 3rem;
+        padding: 0 1rem;
+        position: relative;
+        z-index: 10;
+    }
+
+    .search-box {
+        background: var(--white);
+        border-radius: 20px;
+        padding: 1.5rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 1rem;
+        box-shadow: var(--shadow-xl);
+        animation: slideUp 0.8s ease 0.3s both;
+        border: 1px solid rgba(0, 128, 128, 0.1);
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .search-group {
+        position: relative;
+    }
+
+    .search-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--gray-600);
+        margin-bottom: 0.3rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .search-group i {
+        position: absolute;
+        left: 1rem;
+        bottom: 1rem;
+        color: var(--teal-primary);
+        opacity: 0.6;
+    }
+
+    .search-group input {
+        width: 100%;
+        padding: 0.8rem 1rem 0.8rem 2.5rem;
+        border: 2px solid var(--gray-200);
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: var(--gray-50);
+    }
+
+    .search-group input:hover {
+        border-color: var(--teal-light);
+    }
+
+    .search-group input:focus {
+        outline: none;
+        border-color: var(--teal-primary);
+        box-shadow: 0 0 0 4px rgba(0, 128, 128, 0.1);
+        background: var(--white);
+    }
+
+    .search-box button {
+        padding: 0.8rem 2rem;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--teal-primary), var(--teal-dark));
+        color: var(--white);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1rem;
+        align-self: flex-end;
+    }
+
+    .search-box button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 128, 128, 0.4);
+    }
+
+    /* ===== SIMPLE SEARCH STYLES ===== */
+    .simple-search-container {
+        max-width: 900px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .simple-search-box {
+        background: white;
+        border-radius: 50px;
+        padding: 0.5rem;
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .simple-search-group {
+        flex: 1;
+        min-width: 200px;
+        position: relative;
+    }
+
+    .simple-search-group label {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--gray-600);
+        margin-bottom: 0.2rem;
+        margin-left: 0.5rem;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        border: 2px solid var(--gray-200);
+        border-radius: 30px;
+        font-size: 0.95rem;
+        transition: all 0.3s;
+        background: var(--gray-50);
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: var(--teal-primary);
+        background: white;
+    }
+
+    select.search-input {
+        cursor: pointer;
+    }
+
+    .search-btn {
+        padding: 0.7rem 2rem;
+        border: none;
+        border-radius: 30px;
+        background: linear-gradient(135deg, var(--teal-primary), var(--teal-dark));
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        white-space: nowrap;
+    }
+
+    .search-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,128,128,0.3);
+    }
+
+    .clear-btn {
+        padding: 0.7rem 1.5rem;
+        border-radius: 30px;
+        background: var(--gray-200);
+        color: var(--gray-700);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+        transition: all 0.3s;
+    }
+
+    .clear-btn:hover {
+        background: var(--gray-300);
+    }
+
+    /* ===== SECTION TITLE ===== */
+    .section-title {
+        text-align: center;
+        margin: 3rem 0 2rem;
+        position: relative;
+    }
+
+    .section-title h2 {
+        font-size: clamp(1.8rem, 4vw, 2.5rem);
+        color: var(--teal-primary);
+        display: inline-block;
+        padding: 0 1.5rem;
+        background: linear-gradient(135deg, var(--white), var(--gray-50));
+        position: relative;
+        z-index: 1;
+        font-weight: 700;
+    }
+
+    .section-title::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--teal-primary), var(--teal-light), var(--teal-primary), transparent);
+        transform: translateY(-50%);
+    }
+
+    /* ===== ROOM CARDS ===== */
+    .room-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 2rem;
+        margin: 2rem 0;
+    }
+
+    .room-card {
+        background: var(--white);
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        border: 1px solid var(--gray-200);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .room-card:hover {
+        transform: translateY(-10px);
+        box-shadow: var(--shadow-xl);
+        border-color: var(--teal-primary);
+    }
+
+    .room-image {
+        height: 220px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .room-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+    }
+
+    .room-card:hover .room-image img {
+        transform: scale(1.1);
+    }
+
+    .room-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: linear-gradient(135deg, var(--warm-accent), #ff6b4a);
+        color: var(--white);
+        padding: 0.4rem 1rem;
+        border-radius: 30px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        z-index: 1;
+        box-shadow: 0 4px 10px rgba(255, 127, 80, 0.3);
+        animation: pulse 2s infinite;
+    }
+
+    .room-badge.available {
+        background: linear-gradient(135deg, var(--success), #34d399);
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .room-content {
+        padding: 1.5rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .room-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .room-header h3 {
+        font-size: 1.4rem;
+        color: var(--teal-primary);
+        font-weight: 700;
+    }
+
+    .room-price {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--warm-accent);
+        line-height: 1;
+    }
+
+    .room-price small {
+        font-size: 0.8rem;
+        color: var(--gray-500);
+        font-weight: normal;
+    }
+
+    .room-features {
+        display: flex;
+        gap: 1rem;
+        margin: 0.8rem 0;
+        color: var(--gray-600);
+        flex-wrap: wrap;
+    }
+
+    .room-features span {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.9rem;
+        background: var(--gray-100);
+        padding: 0.3rem 0.8rem;
+        border-radius: 30px;
+    }
+
+    .room-features i {
+        color: var(--teal-primary);
+    }
+
+    .room-description {
+        color: var(--gray-600);
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+        font-size: 0.95rem;
+        flex: 1;
+    }
+
+    .room-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: auto;
+    }
+
+    .room-actions .btn {
+        flex: 1;
+        text-align: center;
+        padding: 0.8rem;
+        font-size: 0.95rem;
+    }
+
+    /* ===== FEATURES SECTION ===== */
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 2rem;
+        margin: 3rem 0;
+    }
+
+    .feature-item {
+        text-align: center;
+        padding: 2rem 1.5rem;
+        background: var(--white);
+        border-radius: 30px;
+        box-shadow: var(--shadow-md);
+        transition: all 0.4s ease;
+        animation: float 4s ease-in-out infinite;
+        border: 1px solid var(--gray-200);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .feature-item::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(0,128,128,0.05) 0%, transparent 70%);
+        opacity: 0;
+        transition: opacity 0.5s ease;
+    }
+
+    .feature-item:hover::before {
+        opacity: 1;
+    }
+
+    .feature-item:nth-child(2) { animation-delay: 0.2s; }
+    .feature-item:nth-child(3) { animation-delay: 0.4s; }
+    .feature-item:nth-child(4) { animation-delay: 0.6s; }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+    }
+
+    .feature-item:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-xl);
+        border-color: var(--teal-primary);
+    }
+
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, var(--teal-primary), var(--teal-light));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        color: var(--white);
+        font-size: 2rem;
+        transition: all 0.5s ease;
+        box-shadow: 0 10px 20px rgba(0, 128, 128, 0.2);
+    }
+
+    .feature-item:hover .feature-icon {
+        transform: rotateY(180deg) scale(1.1);
+        background: linear-gradient(135deg, var(--warm-accent), #ff6b4a);
+    }
+
+    .feature-item h3 {
+        color: var(--teal-primary);
+        margin-bottom: 0.8rem;
+        font-size: 1.3rem;
+        font-weight: 600;
+    }
+
+    .feature-item p {
+        color: var(--gray-600);
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    /* ===== STATS SECTION ===== */
+    .stats-section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 2rem;
+        margin: 3rem 0;
+        text-align: center;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: var(--shadow);
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--teal-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: var(--gray-600);
+        font-size: 1rem;
+    }
+
+    /* ===== TESTIMONIALS ===== */
+    .testimonials-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin: 2rem 0;
+    }
+
+    .testimonial-card {
+        background: var(--white);
+        border-radius: 30px;
+        padding: 2rem;
+        box-shadow: var(--shadow-md);
+        transition: all 0.3s ease;
+        border: 1px solid var(--gray-200);
+        position: relative;
+    }
+
+    .testimonial-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-xl);
+        border-color: var(--teal-primary);
+    }
+
+    .testimonial-card::before {
+        content: '"';
+        position: absolute;
+        top: 1rem;
+        right: 2rem;
+        font-size: 6rem;
+        color: var(--teal-primary);
+        opacity: 0.1;
+        font-family: serif;
+    }
+
+    .testimonial-header {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .testimonial-avatar {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid var(--teal-primary);
+        box-shadow: 0 5px 15px rgba(0, 128, 128, 0.3);
+    }
+
+    .testimonial-info h4 {
+        color: var(--teal-primary);
+        font-size: 1.2rem;
+        margin-bottom: 0.3rem;
+    }
+
+    .testimonial-rating {
+        color: #ffc107;
+        font-size: 0.9rem;
+    }
+
+    .testimonial-rating i {
+        margin-right: 2px;
+    }
+
+    .testimonial-text {
+        color: var(--gray-600);
+        font-style: italic;
+        line-height: 1.7;
+        font-size: 0.95rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* ===== NO ROOMS ===== */
+    .no-rooms {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: var(--white);
+        border-radius: 30px;
+        box-shadow: var(--shadow-md);
+        margin: 2rem 0;
+    }
+
+    .no-rooms i {
+        font-size: 5rem;
+        color: var(--gray-300);
+        margin-bottom: 1.5rem;
+    }
+
+    .no-rooms h3 {
+        color: var(--gray-700);
+        margin-bottom: 0.5rem;
+        font-size: 1.8rem;
+    }
+
+    .no-rooms p {
+        color: var(--gray-500);
+        margin-bottom: 2rem;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
+        .room-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .features-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .hero {
+            min-height: 400px;
+        }
+
+        .search-box {
+            grid-template-columns: 1fr;
+            padding: 1.2rem;
+        }
+
+        .simple-search-box {
+            border-radius: 20px;
+            flex-direction: column;
+            padding: 1rem;
+        }
+        
+        .simple-search-group {
+            width: 100%;
+        }
+        
+        .search-btn, .clear-btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .room-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .features-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .testimonials-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .stats-section {
+            grid-template-columns: 1fr;
+        }
+
+        .room-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .room-price {
+            align-self: flex-start;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .hero {
+            min-height: 350px;
+        }
+
+        .hero h1 {
+            font-size: 1.8rem;
+        }
+
+        .hero p {
+            font-size: 1rem;
+        }
+
+        .room-features {
+            justify-content: flex-start;
+        }
+
+        .room-actions {
+            flex-direction: column;
+        }
+
+        .room-actions .btn {
+            width: 100%;
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            font-size: 1.5rem;
+        }
+
+        .testimonial-header {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .testimonial-avatar {
+            margin: 0 auto;
+        }
+    }
+
+    /* Landscape Mode */
+    @media (max-height: 500px) and (orientation: landscape) {
+        .hero {
+            min-height: 300px;
+            padding: 2rem 1rem;
+        }
+        
+        .search-container {
+            margin-top: -2rem;
+        }
+    }
+
+    /* Print Styles */
+    @media print {
+        .hero,
+        .search-container,
+        .simple-search-container,
+        .features-grid,
+        .room-actions,
+        .testimonials,
+        .stats-section {
+            display: none;
+        }
+        
+        .room-card {
+            break-inside: avoid;
+            box-shadow: none;
+            border: 1px solid var(--gray-300);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <h1>Welcome to VETA Hotel Booking</h1>
+        <p>Experience luxury and comfort in the heart of Mtwara</p>
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            <a href="#rooms" class="btn btn-primary btn-lg">
+                <i class="fas fa-bed"></i> View Available Rooms
+            </a>
+            <a href="#features" class="btn btn-warm btn-lg">
+                <i class="fas fa-info-circle"></i> Explore Hotel
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Simple Search Box -->
+<div class="simple-search-container">
+    <form class="simple-search-box" method="get" action="{% url 'home' %}">
+        <div class="simple-search-group">
+            <label><i class="fas fa-tag"></i> Room Type</label>
+            <select name="room_type" class="search-input">
+                <option value="">All Types</option>
+                <option value="single" {% if request.GET.room_type == 'single' %}selected{% endif %}>Single Room</option>
+                <option value="double" {% if request.GET.room_type == 'double' %}selected{% endif %}>Double Room</option>
+                <option value="suite" {% if request.GET.room_type == 'suite' %}selected{% endif %}>Suite</option>
+                <option value="deluxe" {% if request.GET.room_type == 'deluxe' %}selected{% endif %}>Deluxe Room</option>
+            </select>
+        </div>
+        
+        <div class="simple-search-group">
+            <label><i class="fas fa-money-bill"></i> Max Price (TZS)</label>
+            <input type="number" name="max_price" class="search-input" 
+                   placeholder="e.g., 200000" value="{{ request.GET.max_price }}">
+        </div>
+        
+        <button type="submit" class="search-btn">
+            <i class="fas fa-search"></i> Search Rooms
+        </button>
+        
+        {% if request.GET.room_type or request.GET.max_price %}
+        <a href="{% url 'home' %}" class="clear-btn">
+            <i class="fas fa-times"></i> Clear
+        </a>
+        {% endif %}
+    </form>
+</div>
+
+<!-- Statistics Section - Shows Only Available Rooms Count -->
+<div class="stats-section">
+    <div class="stat-card">
+        <div class="stat-number">{{ total_rooms|default:"0" }}</div>
+        <div class="stat-label">Total Rooms</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ available_rooms_count|default:"0" }}</div>
+        <div class="stat-label">Available Now</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">24/7</div>
+        <div class="stat-label">Guest Support</div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<section id="features" class="features-grid">
+    <div class="feature-item">
+        <div class="feature-icon">
+            <i class="fas fa-wifi"></i>
+        </div>
+        <h3>Free WiFi</h3>
+        <p>High-speed internet throughout the hotel for all your connectivity needs</p>
+    </div>
+    
+    <div class="feature-item">
+        <div class="feature-icon">
+            <i class="fas fa-swimming-pool"></i>
+        </div>
+        <h3>Swimming Pool</h3>
+        <p>Outdoor infinity pool with stunning ocean views and poolside service</p>
+    </div>
+    
+    <div class="feature-item">
+        <div class="feature-icon">
+            <i class="fas fa-dumbbell"></i>
+        </div>
+        <h3>Fitness Center</h3>
+        <p>State-of-the-art equipment and personal training sessions available</p>
+    </div>
+    
+    <div class="feature-item">
+        <div class="feature-icon">
+            <i class="fas fa-utensils"></i>
+        </div>
+        <h3>Restaurant</h3>
+        <p>Fine dining experience with local and international cuisine</p>
+    </div>
+</section>
+
+<!-- Available Rooms Section - Only Shows Available Rooms -->
+<div id="rooms" class="section-title">
+    <h2>
+        {% if available_rooms_count %}
+            Available Rooms ({{ available_rooms_count }} Available)
+        {% else %}
+            Our Rooms
+        {% endif %}
+    </h2>
+</div>
+
+{% if rooms %}
+<div class="room-grid">
+    {% for room in rooms %}
+    <div class="room-card">
+        <div class="room-image">
+            {% if room.image %}
+                <img src="{{ room.image.url }}" alt="Room {{ room.room_number }}">
+            {% else %}
+                <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Room">
+            {% endif %}
+            <span class="room-badge available">{{ room.get_room_type_display }}</span>
+        </div>
+        
+        <div class="room-content">
+            <div class="room-header">
+                <h3>Room {{ room.room_number }}</h3>
+                <div class="room-price">
+                    {{ room.price_per_night|floatformat:0 }} <small>TZS</small>
+                </div>
+            </div>
+            
+            <div class="room-features">
+                <span><i class="fas fa-users"></i> {{ room.capacity }} Guests</span>
+                <span><i class="fas fa-vector-square"></i> {{ room.size|default:"32" }}m²</span>
+                <span><i class="fas fa-bed"></i> {{ room.bed_type|default:"King" }}</span>
+            </div>
+            
+            <p class="room-description">{{ room.description|truncatewords:15|safe }}</p>
+            
+            <div class="room-actions">
+                <a href="{% url 'rooms:room_detail' room.id %}" class="btn btn-outline">
+                    <i class="fas fa-info-circle"></i> Details
+                </a>
+                {% if user.is_authenticated and user.profile.user_type == 'guest' %}
+                    <a href="{% url 'bookings:create_booking_with_room' room.id %}" class="btn btn-primary">
+                        <i class="fas fa-calendar-check"></i> Book Now
+                    </a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}?next={% url 'bookings:create_booking_with_room' room.id %}" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> Login to Book
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="no-rooms">
+    <i class="fas fa-bed"></i>
+    <h3>No Rooms Available</h3>
+    <p>All rooms are currently booked. Please check back later or try different search criteria.</p>
+    <a href="{% url 'rooms:room_list' %}" class="btn btn-primary">
+        <i class="fas fa-bed"></i> View All Rooms
+    </a>
+</div>
+{% endif %}
+
+<!-- Testimonials Section -->
+<section class="testimonials">
+    <div class="section-title">
+        <h2>What Our Guests Say</h2>
+    </div>
+    
+    <div class="testimonials-grid">
+        <div class="testimonial-card">
+            <div class="testimonial-header">
+                <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Sarah Johnson" class="testimonial-avatar">
+                <div class="testimonial-info">
+                    <h4>Sarah Johnson</h4>
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                </div>
+            </div>
+            <p class="testimonial-text">"Amazing experience! The staff was incredibly helpful and the room was spotless. The ocean view from my balcony was breathtaking. Will definitely come back!"</p>
+        </div>
+        
+        <div class="testimonial-card">
+            <div class="testimonial-header">
+                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Michael Chen" class="testimonial-avatar">
+                <div class="testimonial-info">
+                    <h4>Michael Chen</h4>
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                    </div>
+                </div>
+            </div>
+            <p class="testimonial-text">"Perfect location, beautiful rooms, and excellent service. The breakfast buffet was delicious with so many options. Highly recommended for business trips."</p>
+        </div>
+        
+        <div class="testimonial-card">
+            <div class="testimonial-header">
+                <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Emma Williams" class="testimonial-avatar">
+                <div class="testimonial-info">
+                    <h4>Emma Williams</h4>
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                </div>
+            </div>
+            <p class="testimonial-text">"Best hotel experience ever! The spa treatments were heavenly and the pool area is stunning. The staff went above and beyond to make our anniversary special."</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add animation on scroll for room cards
+        const cards = document.querySelectorAll('.room-card');
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+        
+        cards.forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.6s ease';
+            observer.observe(card);
+        });
+
+        // Add animation for feature items
+        const features = document.querySelectorAll('.feature-item');
+        features.forEach((feature, index) => {
+            feature.style.animationDelay = `${index * 0.2}s`;
+        });
+        
+        // Auto-refresh the page every 5 minutes to update availability
+        // This ensures the room list stays current
+        setTimeout(function() {
+            location.reload();
+        }, 300000); // 5 minutes
+    });
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}

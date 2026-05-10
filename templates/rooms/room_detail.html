@@ -1,0 +1,1251 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Room {{ room.room_number }} - {{ room.get_room_type_display }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #0f766e;
+        --primary-light: #14b8a6;
+        --primary-dark: #0a5c55;
+        --primary-soft: rgba(15, 118, 110, 0.1);
+        --accent: #f59e0b;
+        --accent-light: #fbbf24;
+        --accent-dark: #d97706;
+        --success: #10b981;
+        --success-light: #34d399;
+        --danger: #ef4444;
+        --danger-light: #f87171;
+        --warning: #f59e0b;
+        --info: #3b82f6;
+        --gray-50: #f9fafb;
+        --gray-100: #f3f4f6;
+        --gray-200: #e5e7eb;
+        --gray-300: #d1d5db;
+        --gray-400: #9ca3af;
+        --gray-500: #6b7280;
+        --gray-600: #4b5563;
+        --gray-700: #374151;
+        --gray-800: #1f2937;
+        --gray-900: #111827;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        --shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+        --radius-sm: 0.375rem;
+        --radius: 0.5rem;
+        --radius-md: 0.75rem;
+        --radius-lg: 1rem;
+        --radius-xl: 1.5rem;
+        --radius-2xl: 2rem;
+        --radius-full: 9999px;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .room-detail-container {
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 0 2rem;
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Gallery Section */
+    .room-gallery {
+        position: relative;
+        margin-bottom: 2.5rem;
+        border-radius: var(--radius-2xl);
+        overflow: hidden;
+        box-shadow: var(--shadow-xl);
+        background: white;
+    }
+
+    .main-image {
+        height: 600px;
+        background-size: cover;
+        background-position: center;
+        position: relative;
+        transition: transform 0.5s ease;
+    }
+
+    .main-image:hover {
+        transform: scale(1.02);
+    }
+
+    .image-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.7) 100%);
+    }
+
+    .room-badges {
+        position: absolute;
+        top: 2rem;
+        left: 2rem;
+        display: flex;
+        gap: 1rem;
+        z-index: 10;
+        flex-wrap: wrap;
+    }
+
+    .badge-lg {
+        padding: 0.75rem 1.5rem;
+        border-radius: var(--radius-full);
+        font-weight: 600;
+        font-size: 1rem;
+        box-shadow: var(--shadow-lg);
+        backdrop-filter: blur(10px);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        animation: slideInLeft 0.5s ease;
+    }
+
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .badge-available {
+        background: linear-gradient(135deg, var(--success), var(--success-light));
+        color: white;
+    }
+
+    .badge-unavailable {
+        background: linear-gradient(135deg, var(--danger), var(--danger-light));
+        color: white;
+    }
+
+    .badge-featured {
+        background: linear-gradient(135deg, var(--accent), var(--accent-light));
+        color: var(--gray-800);
+    }
+
+    .image-thumbnails {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 1rem;
+        padding: 1.5rem;
+        background: white;
+        border-top: 1px solid var(--gray-200);
+    }
+
+    .thumbnail {
+        height: 100px;
+        background-size: cover;
+        background-position: center;
+        border-radius: var(--radius-lg);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 3px solid transparent;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .thumbnail::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.3);
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+
+    .thumbnail:hover::before {
+        opacity: 1;
+    }
+
+    .thumbnail:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary);
+    }
+
+    .thumbnail.active {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+
+    .thumbnail.active::after {
+        content: '✓';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: white;
+        font-size: 2rem;
+        font-weight: bold;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        z-index: 2;
+    }
+
+    /* Room Header */
+    .room-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2.5rem;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        background: white;
+        padding: 2rem;
+        border-radius: var(--radius-2xl);
+        box-shadow: var(--shadow);
+    }
+
+    .room-title h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--gray-800);
+        margin-bottom: 0.75rem;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .room-meta {
+        display: flex;
+        gap: 2rem;
+        color: var(--gray-600);
+        flex-wrap: wrap;
+    }
+
+    .room-meta span {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1rem;
+    }
+
+    .room-meta i {
+        color: var(--primary);
+    }
+
+    .room-price-large {
+        text-align: right;
+        background: linear-gradient(135deg, var(--primary-soft), white);
+        padding: 1.5rem 2rem;
+        border-radius: var(--radius-xl);
+    }
+
+    .price-large {
+        font-size: 3.5rem;
+        font-weight: 700;
+        color: var(--primary);
+        line-height: 1;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .price-period {
+        color: var(--gray-500);
+        font-size: 1rem;
+        margin-top: 0.25rem;
+    }
+
+    /* Main Content Grid */
+    .room-info-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    @media (max-width: 992px) {
+        .room-info-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Info Sections */
+    .info-section {
+        background: white;
+        border-radius: var(--radius-2xl);
+        padding: 2rem;
+        box-shadow: var(--shadow);
+        margin-bottom: 2rem;
+        transition: all 0.3s ease;
+        border: 1px solid var(--gray-200);
+    }
+
+    .info-section:hover {
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary-light);
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--gray-200);
+    }
+
+    .section-title i {
+        width: 45px;
+        height: 45px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+    }
+
+    /* Description */
+    .room-description {
+        line-height: 1.8;
+        color: var(--gray-700);
+        font-size: 1.1rem;
+    }
+
+    /* Features Grid - Dynamic from Room Model */
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    @media (max-width: 640px) {
+        .features-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: var(--gray-50);
+        border-radius: var(--radius-lg);
+        transition: all 0.3s ease;
+        border: 1px solid var(--gray-200);
+    }
+
+    .feature-item:hover {
+        transform: translateY(-5px);
+        background: linear-gradient(135deg, var(--primary-soft), white);
+        border-color: var(--primary);
+        box-shadow: var(--shadow);
+    }
+
+    .feature-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+        box-shadow: var(--shadow);
+    }
+
+    .feature-text h4 {
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 0.25rem;
+        font-size: 1rem;
+    }
+
+    .feature-text p {
+        color: var(--gray-500);
+        font-size: 0.85rem;
+    }
+
+    /* Amenities Grid - Dynamically Populated */
+    .amenities-section {
+        margin-top: 1rem;
+    }
+
+    .amenities-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    @media (max-width: 1024px) {
+        .amenities-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 640px) {
+        .amenities-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .amenity-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem 1.25rem;
+        background: white;
+        border-radius: var(--radius-lg);
+        color: var(--gray-700);
+        transition: all 0.3s ease;
+        border: 1px solid var(--gray-200);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .amenity-item:hover {
+        border-color: var(--primary);
+        transform: translateY(-3px);
+        box-shadow: var(--shadow);
+        background: linear-gradient(135deg, var(--primary-soft), white);
+    }
+
+    .amenity-item i {
+        width: 32px;
+        height: 32px;
+        background: var(--primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1rem;
+        box-shadow: 0 4px 10px rgba(15, 118, 110, 0.3);
+    }
+
+    .amenity-item span {
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: var(--gray-700);
+    }
+
+    /* Booking Sidebar */
+    .booking-sidebar {
+        position: sticky;
+        top: 100px;
+    }
+
+    .booking-card {
+        background: white;
+        border-radius: var(--radius-2xl);
+        padding: 2rem;
+        box-shadow: var(--shadow-xl);
+        border: 1px solid var(--gray-200);
+        animation: slideInRight 0.6s ease;
+    }
+
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .booking-card h3 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .booking-card h3 i {
+        color: var(--primary);
+    }
+
+    /* Date Picker */
+    .date-picker {
+        margin-bottom: 1.5rem;
+    }
+
+    .date-picker label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+        color: var(--gray-700);
+        margin-bottom: 0.5rem;
+    }
+
+    .date-picker label i {
+        color: var(--primary);
+    }
+
+    .date-input {
+        width: 100%;
+        padding: 1rem;
+        border: 2px solid var(--gray-200);
+        border-radius: var(--radius-lg);
+        font-size: 1rem;
+        transition: all 0.3s;
+        background: white;
+    }
+
+    .date-input:hover {
+        border-color: var(--gray-400);
+    }
+
+    .date-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+
+    /* Guest Selector */
+    .guest-selector {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem;
+        border: 2px solid var(--gray-200);
+        border-radius: var(--radius-lg);
+        margin-bottom: 1.5rem;
+        background: white;
+    }
+
+    .guest-selector span:first-child {
+        font-weight: 500;
+        color: var(--gray-700);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .guest-controls {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .guest-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: none;
+        background: var(--gray-200);
+        color: var(--gray-700);
+        font-size: 1.25rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .guest-btn:hover:not(:disabled) {
+        background: var(--primary);
+        color: white;
+        transform: scale(1.1);
+    }
+
+    .guest-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* Price Breakdown */
+    .price-breakdown {
+        margin: 1.5rem 0;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, var(--gray-50), white);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--gray-200);
+    }
+
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        color: var(--gray-600);
+        border-bottom: 1px dashed var(--gray-300);
+    }
+
+    .price-row:last-child {
+        border-bottom: none;
+    }
+
+    .price-row.total {
+        font-weight: 700;
+        color: var(--primary);
+        font-size: 1.25rem;
+        margin-top: 0.5rem;
+        padding-top: 1rem;
+        border-top: 2px solid var(--primary);
+    }
+
+    /* Similar Rooms */
+    .similar-rooms {
+        margin-top: 3rem;
+    }
+
+    .similar-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+    }
+
+    @media (max-width: 1024px) {
+        .similar-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 640px) {
+        .similar-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .similar-card {
+        background: white;
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: inherit;
+        border: 1px solid var(--gray-200);
+    }
+
+    .similar-card:hover {
+        transform: translateY(-10px);
+        box-shadow: var(--shadow-xl);
+        border-color: var(--primary);
+    }
+
+    .similar-image {
+        height: 200px;
+        background-size: cover;
+        background-position: center;
+        transition: transform 0.5s;
+    }
+
+    .similar-card:hover .similar-image {
+        transform: scale(1.1);
+    }
+
+    .similar-content {
+        padding: 1.5rem;
+    }
+
+    .similar-content h4 {
+        font-weight: 600;
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+        color: var(--gray-800);
+    }
+
+    .similar-content p {
+        color: var(--primary);
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .similar-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 0.5rem;
+    }
+
+    .similar-price {
+        font-weight: 700;
+        color: var(--primary);
+        font-size: 1.1rem;
+    }
+
+    .similar-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: var(--radius-full);
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .similar-badge.available {
+        background: var(--success-light);
+        color: #065f46;
+    }
+
+    .similar-badge.unavailable {
+        background: var(--danger-light);
+        color: #991b1b;
+    }
+
+    /* Share Buttons */
+    .share-buttons {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .share-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: none;
+        background: var(--gray-100);
+        color: var(--gray-600);
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .share-btn:hover {
+        transform: translateY(-3px);
+    }
+
+    .share-btn.facebook:hover {
+        background: #1877f2;
+        color: white;
+    }
+
+    .share-btn.twitter:hover {
+        background: #1da1f2;
+        color: white;
+    }
+
+    .share-btn.whatsapp:hover {
+        background: #25d366;
+        color: white;
+    }
+
+    /* Staff Action Buttons */
+    .staff-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .staff-btn {
+        padding: 1rem;
+        border-radius: var(--radius-lg);
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .staff-btn.edit {
+        background: linear-gradient(135deg, var(--accent), var(--accent-light));
+        color: white;
+    }
+
+    .staff-btn.delete {
+        background: linear-gradient(135deg, var(--danger), var(--danger-light));
+        color: white;
+    }
+
+    .staff-btn.toggle {
+        background: linear-gradient(135deg, var(--info), #60a5fa);
+        color: white;
+    }
+
+    .staff-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .room-detail-container {
+            padding: 0 1rem;
+        }
+
+        .main-image {
+            height: 300px;
+        }
+
+        .image-thumbnails {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .room-title h1 {
+            font-size: 2rem;
+        }
+
+        .price-large {
+            font-size: 2.5rem;
+        }
+
+        .room-header {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .room-meta {
+            justify-content: center;
+        }
+
+        .room-price-large {
+            text-align: center;
+            width: 100%;
+        }
+    }
+
+    /* Loading States */
+    .skeleton {
+        background: linear-gradient(90deg, var(--gray-200) 25%, var(--gray-100) 50%, var(--gray-200) 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s infinite;
+    }
+
+    @keyframes loading {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="room-detail-container">
+    <!-- Image Gallery -->
+    <div class="room-gallery">
+        <div class="main-image" id="mainImage" style="background-image: url('{% if room.image %}{{ room.image.url }}{% else %}https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80{% endif %}')">
+            <div class="image-overlay"></div>
+            <div class="room-badges">
+                <span class="badge-lg {% if room.is_available %}badge-available{% else %}badge-unavailable{% endif %}">
+                    <i class="fas {% if room.is_available %}fa-check-circle{% else %}fa-times-circle{% endif %}"></i>
+                    {% if room.is_available %}Available Now{% else %}Currently Booked{% endif %}
+                </span>
+                {% if room.is_featured %}
+                <span class="badge-lg badge-featured">
+                    <i class="fas fa-star"></i> Featured Room
+                </span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="image-thumbnails">
+            {% if room.image %}
+            <div class="thumbnail active" style="background-image: url('{{ room.image.url }}')" onclick="changeImage('{{ room.image.url }}')"></div>
+            {% endif %}
+            <!-- Additional images would be populated from room.gallery_images if available -->
+        </div>
+    </div>
+
+    <!-- Room Header -->
+    <div class="room-header">
+        <div class="room-title">
+            <h1>Room {{ room.room_number }} - {{ room.get_room_type_display }}</h1>
+            <div class="room-meta">
+                <span><i class="fas fa-users"></i> {{ room.capacity }} Guests</span>
+                
+                <span><i class="fas fa-bed"></i> {{ room.bed_type|default:" Sized" }} Beds</span>
+            </div>
+        </div>
+        <div class="room-price-large">
+            <div class="price-large">{{ room.price_per_night|floatformat:0 }}</div>
+            <div class="price-period">TZS / night</div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="room-info-grid">
+        <!-- Left Column - Details -->
+        <div>
+            <!-- Description -->
+            <div class="info-section">
+                <h3 class="section-title">
+                    <i class="fas fa-info-circle"></i> Room Description
+                </h3>
+                <p>{{ room.description|safe }}</p>
+            </div>
+
+            <!-- Key Features - Dynamically from room model -->
+            
+
+            <!-- Amenities - Dynamically from selected amenities -->
+            <div class="info-section">
+                <h3 class="section-title">
+                    <i class="fas fa-concierge-bell"></i> Amenities
+                </h3>
+                <div class="amenities-grid">
+                    {% if room.amenities %}
+                        {% for amenity in room.get_amenities_list %}
+                        <div class="amenity-item">
+                            <i class="fas 
+                                {% if amenity == 'wifi' %}fa-wifi
+                                {% elif amenity == 'tv' %}fa-tv
+                                {% elif amenity == 'ac' %}fa-wind
+                                {% elif amenity == 'minibar' %}fa-glass-cheers
+                                {% elif amenity == 'safe' %}fa-lock
+                                {% elif amenity == 'coffee' %}fa-coffee
+                                {% elif amenity == 'hair_dryer' %}fa-cut
+                                {% elif amenity == 'iron' %}fa-iron
+                                {% elif amenity == 'balcony' %}fa-tree
+                                {% elif amenity == 'ocean_view' %}fa-water
+                                {% elif amenity == 'city_view' %}fa-city
+                                {% elif amenity == 'bathtub' %}fa-bath
+                                {% elif amenity == 'shower' %}fa-shower
+                                {% else %}fa-check-circle{% endif %}">
+                            </i>
+                            <span>
+                                {% if amenity == 'wifi' %}Free WiFi
+                                {% elif amenity == 'tv' %}Smart TV
+                                {% elif amenity == 'ac' %}Air Conditioning
+                                {% elif amenity == 'minibar' %}Mini Bar
+                                {% elif amenity == 'safe' %}Safe Deposit
+                                {% elif amenity == 'coffee' %}Coffee Maker
+                                {% elif amenity == 'hair_dryer' %}Hair Dryer
+                                {% elif amenity == 'iron' %}Iron & Board
+                                {% elif amenity == 'balcony' %}Private Balcony
+                                {% elif amenity == 'ocean_view' %}Ocean View
+                                {% elif amenity == 'city_view' %}City View
+                                {% elif amenity == 'bathtub' %}Bathtub
+                                {% elif amenity == 'shower' %}Rain Shower
+                                {% else %}{{ amenity|title }}{% endif %}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="amenity-item">
+                            <i class="fas fa-wifi"></i>
+                            <span>Free WiFi</span>
+                        </div>
+                        <div class="amenity-item">
+                            <i class="fas fa-tv"></i>
+                            <span>Smart TV</span>
+                        </div>
+                        <div class="amenity-item">
+                            <i class="fas fa-wind"></i>
+                            <span>Air Conditioning</span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column - Booking Sidebar -->
+        <div class="booking-sidebar">
+            <div class="booking-card">
+                <h3><i class="fas fa-calendar-check"></i> Book This Room</h3>
+                
+                {% if user.is_authenticated %}
+                    {% if user.profile.user_type == 'guest' %}
+                        {% if room.is_available %}
+                        <form method="get" action="{% url 'bookings:create_booking_with_room' room.id %}">
+                            <div class="date-picker">
+                                <label><i class="fas fa-sign-in-alt"></i> Check In</label>
+                                <input type="date" class="date-input" name="check_in" id="checkIn" min="{{ today|date:'Y-m-d' }}" value="{{ today|date:'Y-m-d' }}" required>
+                            </div>
+                            
+                            <div class="date-picker">
+                                <label><i class="fas fa-sign-out-alt"></i> Check Out</label>
+                                <input type="date" class="date-input" name="check_out" id="checkOut" min="{{ tomorrow|date:'Y-m-d' }}" value="{{ tomorrow|date:'Y-m-d' }}" required>
+                            </div>
+                            
+                            <div class="guest-selector">
+                                <span><i class="fas fa-users"></i> Guests</span>
+                                <div class="guest-controls">
+                                    <button type="button" class="guest-btn" onclick="changeGuests(-1)" id="guestMinus">-</button>
+                                    <span id="guestCount">{{ room.default_guests|default:"2" }}</span>
+                                    <button type="button" class="guest-btn" onclick="changeGuests(1)" id="guestPlus">+</button>
+                                </div>
+                            </div>
+                            
+                            <input type="hidden" name="guests" id="guestsInput" value="{{ room.default_guests|default:'2' }}">
+                            
+                            <!-- <div class="price-breakdown" id="priceBreakdown">
+                                <div class="price-row">
+                                    <span>Price per night</span>
+                                    <span>{{ room.price_per_night|floatformat:0 }} TZS</span>
+                                </div>
+                                <div class="price-row">
+                                    <span>Nights <span id="nightsCount">1</span></span>
+                                    <span id="subtotal">{{ room.price_per_night|floatformat:0 }} TZS</span>
+                                </div>
+                                <div class="price-row">
+                                    <span>Taxes & Fees (16%)</span>
+                                    <span id="taxes">0 TZS</span>
+                                </div>
+                                <div class="price-row total">
+                                    <span>Total</span>
+                                    <span id="total">{{ room.price_per_night|floatformat:0 }} TZS</span>
+                                </div>
+                            </div> -->
+                            
+                            <div id="availabilityMessage" style="margin: 1rem 0; padding: 0.75rem; border-radius: var(--radius); display: none;"></div>
+                            
+                            <button type="submit" class="btn btn-primary btn-lg btn-block" id="bookNowBtn">
+                                <i class="fas fa-calendar-check"></i> Proceed to Booking
+                            </button>
+                        </form>
+                        {% else %}
+                        <div class="alert alert-warning" style="padding: 1.5rem; background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; border-radius: var(--radius-lg); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem;">
+                            <i class="fas fa-exclamation-triangle fa-2x"></i>
+                            <div>
+                                <strong style="display: block; margin-bottom: 0.25rem;">Room Not Available</strong>
+                                <p style="margin: 0; font-size: 0.95rem;">This room is currently not available for booking. Please check other rooms or contact support.</p>
+                            </div>
+                        </div>
+                        <a href="{% url 'rooms:room_list' %}" class="btn btn-secondary btn-lg btn-block">
+                            <i class="fas fa-arrow-left"></i> Browse Other Rooms
+                        </a>
+                        {% endif %}
+                    {% elif user.profile.user_type == 'staff' %}
+                        <div class="staff-actions">
+                            <a href="{% url 'rooms:edit_room' room.id %}" class="staff-btn edit">
+                                <i class="fas fa-edit"></i> Edit Room
+                            </a>
+                            <a href="{% url 'rooms:delete_room' room.id %}" class="staff-btn delete">
+                                <i class="fas fa-trash"></i> Delete Room
+                            </a>
+                            <a href="{% url 'rooms:toggle_availability' room.id %}" class="staff-btn toggle">
+                                <i class="fas fa-sync-alt"></i> 
+                                {% if room.is_available %}Mark Unavailable{% else %}Mark Available{% endif %}
+                            </a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div style="text-align: center; padding: 2rem; background: var(--gray-50); border-radius: var(--radius-lg); margin-bottom: 1.5rem;">
+                        <i class="fas fa-lock" style="font-size: 3rem; color: var(--gray-400); margin-bottom: 1rem;"></i>
+                        <p style="margin-bottom: 1.5rem; color: var(--gray-600);">Please login to book this room and access exclusive member rates.</p>
+                    </div>
+                    <a href="{% url 'accounts:login' %}?next={% url 'rooms:room_detail' room.id %}" class="btn btn-primary btn-lg btn-block">
+                        <i class="fas fa-sign-in-alt"></i> Login to Book
+                    </a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-secondary btn-lg btn-block" style="margin-top: 0.5rem;">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </a>
+                {% endif %}
+
+                <!-- Share Buttons -->
+                <div class="share-buttons">
+                    <button class="share-btn facebook" onclick="shareRoom('facebook')" title="Share on Facebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </button>
+                    <button class="share-btn twitter" onclick="shareRoom('twitter')" title="Share on Twitter">
+                        <i class="fab fa-twitter"></i>
+                    </button>
+                    <button class="share-btn whatsapp" onclick="shareRoom('whatsapp')" title="Share on WhatsApp">
+                        <i class="fab fa-whatsapp"></i>
+                    </button>
+                    <button class="share-btn email" onclick="shareRoom('email')" title="Share via Email">
+                        <i class="fas fa-envelope"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Similar Rooms -->
+    {% if similar_rooms %}
+    <div class="similar-rooms">
+        <h3 class="section-title">
+            <i class="fas fa-hotel"></i> Similar Rooms You Might Like
+        </h3>
+        <div class="similar-grid">
+            {% for similar in similar_rooms %}
+            <a href="{% url 'rooms:room_detail' similar.id %}" class="similar-card">
+                <div class="similar-image" style="background-image: url('{% if similar.image %}{{ similar.image.url }}{% else %}https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80{% endif %}')"></div>
+                <div class="similar-content">
+                    <h4>Room {{ similar.room_number }}</h4>
+                    <p>{{ similar.get_room_type_display }}</p>
+                    <div class="similar-footer">
+                        <span class="similar-price">{{ similar.price_per_night|floatformat:0 }} TZS</span>
+                        <span class="similar-badge {% if similar.is_available %}available{% else %}unavailable{% endif %}">
+                            {% if similar.is_available %}Available{% else %}Booked{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    // Guest counter
+    let guestCount = {{ room.default_guests|default:"2" }};
+    const maxGuests = {{ room.capacity }};
+    
+    function changeGuests(delta) {
+        const newCount = guestCount + delta;
+        if (newCount >= 1 && newCount <= maxGuests) {
+            guestCount = newCount;
+            document.getElementById('guestCount').textContent = guestCount;
+            document.getElementById('guestsInput').value = guestCount;
+            
+            // Update minus button state
+            document.getElementById('guestMinus').disabled = guestCount <= 1;
+            document.getElementById('guestPlus').disabled = guestCount >= maxGuests;
+        }
+    }
+
+    // Price calculator
+    function calculatePrice() {
+        const checkIn = document.getElementById('checkIn')?.value;
+        const checkOut = document.getElementById('checkOut')?.value;
+        const pricePerNight = {{ room.price_per_night }};
+        
+        if (checkIn && checkOut) {
+            const start = new Date(checkIn);
+            const end = new Date(checkOut);
+            const nights = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+            
+            if (nights > 0) {
+                document.getElementById('nightsCount').textContent = nights;
+                
+                const subtotal = pricePerNight * nights;
+                const taxes = Math.round(subtotal * 0.16); // 16% VAT
+                const total = subtotal + taxes;
+                
+                document.getElementById('subtotal').textContent = subtotal.toLocaleString() + ' TZS';
+                document.getElementById('taxes').textContent = taxes.toLocaleString() + ' TZS';
+                document.getElementById('total').textContent = total.toLocaleString() + ' TZS';
+                
+                // Check availability
+                checkAvailability(checkIn, checkOut);
+            }
+        }
+    }
+
+    // Check availability
+    function checkAvailability(checkIn, checkOut) {
+        fetch(`/rooms/{{ room.id }}/check-availability/?check_in=${checkIn}&check_out=${checkOut}`)
+            .then(response => response.json())
+            .then(data => {
+                const messageDiv = document.getElementById('availabilityMessage');
+                const bookBtn = document.getElementById('bookNowBtn');
+                
+                if (data.available) {
+                    messageDiv.style.display = 'flex';
+                    messageDiv.className = 'alert alert-success';
+                    messageDiv.innerHTML = '<i class="fas fa-check-circle"></i> Room is available for selected dates!';
+                    bookBtn.disabled = false;
+                } else {
+                    messageDiv.style.display = 'flex';
+                    messageDiv.className = 'alert alert-danger';
+                    messageDiv.innerHTML = '<i class="fas fa-times-circle"></i> Room is not available for selected dates. Please choose different dates.';
+                    bookBtn.disabled = true;
+                }
+            });
+    }
+
+    // Image gallery
+    function changeImage(imageUrl) {
+        document.getElementById('mainImage').style.backgroundImage = `url('${imageUrl}')`;
+        
+        // Update active thumbnail
+        document.querySelectorAll('.thumbnail').forEach(thumb => {
+            thumb.classList.remove('active');
+            if (thumb.style.backgroundImage.includes(imageUrl)) {
+                thumb.classList.add('active');
+            }
+        });
+    }
+
+    // Event listeners for date inputs
+    document.getElementById('checkIn')?.addEventListener('change', function() {
+        const checkOut = document.getElementById('checkOut');
+        const minCheckOut = new Date(this.value);
+        minCheckOut.setDate(minCheckOut.getDate() + 1);
+        checkOut.min = minCheckOut.toISOString().split('T')[0];
+        
+        if (checkOut.value && new Date(checkOut.value) <= new Date(this.value)) {
+            checkOut.value = minCheckOut.toISOString().split('T')[0];
+        }
+        calculatePrice();
+    });
+
+    document.getElementById('checkOut')?.addEventListener('change', calculatePrice);
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        const checkIn = document.getElementById('checkIn');
+        const checkOut = document.getElementById('checkOut');
+        
+        if (checkIn && checkOut) {
+            const today = new Date();
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            checkIn.value = today.toISOString().split('T')[0];
+            checkOut.value = tomorrow.toISOString().split('T')[0];
+            
+            // Initialize guest controls
+            document.getElementById('guestMinus').disabled = guestCount <= 1;
+            document.getElementById('guestPlus').disabled = guestCount >= maxGuests;
+            
+            calculatePrice();
+        }
+    });
+
+    // Share functionality
+    function shareRoom(platform) {
+        const url = window.location.href;
+        const title = document.querySelector('h1').textContent;
+        
+        let shareUrl;
+        switch(platform) {
+            case 'facebook':
+                shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+                break;
+            case 'twitter':
+                shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
+                break;
+            case 'whatsapp':
+                shareUrl = `https://wa.me/?text=${encodeURIComponent(title + ' ' + url)}`;
+                break;
+            case 'email':
+                shareUrl = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent('Check out this room: ' + url)}`;
+                break;
+        }
+        
+        if (shareUrl) {
+            window.open(shareUrl, '_blank', 'width=600,height=400');
+        }
+    }
+</script>
+{% endblock %}

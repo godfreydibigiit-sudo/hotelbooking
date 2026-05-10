@@ -1,0 +1,716 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --teal: #008080;
+        --teal-light: #20B2AA;
+        --teal-dark: #006666;
+        --warm: #ffd700;
+        --warm-light: #ffe44d;
+        --warm-dark: #e6c200;
+        --gray-100: #f8f9fa;
+        --gray-200: #e9ecef;
+        --gray-300: #dee2e6;
+        --gray-400: #ced4da;
+        --gray-500: #adb5bd;
+        --gray-600: #6c757d;
+        --gray-700: #495057;
+        --gray-800: #343a40;
+        --gray-900: #212529;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, var(--teal), var(--teal-light));
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        color: white;
+        box-shadow: 0 10px 30px rgba(0,128,128,0.3);
+        animation: gradientShift 5s ease infinite;
+        background-size: 200% 200%;
+    }
+
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .welcome-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .welcome-text h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        animation: slideInLeft 0.5s ease;
+    }
+
+    .welcome-text p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        animation: slideInLeft 0.5s ease 0.1s both;
+    }
+
+    .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        animation: fadeInUp 0.5s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,128,128,0.2);
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(135deg, var(--teal), var(--warm));
+        transition: width 0.3s ease;
+    }
+
+    .stat-card:hover::before {
+        width: 6px;
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, var(--teal), var(--teal-light));
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+        color: white;
+        font-size: 1.5rem;
+        transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover .stat-icon {
+        transform: rotate(360deg);
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--gray-900);
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        color: var(--gray-600);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .bookings-section {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .section-header h2 {
+        color: var(--gray-800);
+        font-size: 1.8rem;
+        font-weight: 600;
+        position: relative;
+        padding-bottom: 0.5rem;
+    }
+
+    .section-header h2::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 50px;
+        height: 3px;
+        background: linear-gradient(135deg, var(--teal), var(--warm));
+        border-radius: 3px;
+        transition: width 0.3s ease;
+    }
+
+    .section-header h2:hover::after {
+        width: 100px;
+    }
+
+    .filter-bar {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 0.5rem 1.5rem;
+        border: 2px solid var(--gray-300);
+        border-radius: 25px;
+        background: white;
+        color: var(--gray-600);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+
+    .filter-btn.active {
+        background: linear-gradient(135deg, var(--teal), var(--teal-light));
+        color: white;
+        border-color: var(--teal);
+    }
+
+    .filter-btn:hover {
+        border-color: var(--teal);
+        color: var(--teal);
+    }
+
+    .table-container {
+        overflow-x: auto;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 800px;
+    }
+
+    thead {
+        background: linear-gradient(135deg, var(--teal), var(--teal-light));
+        color: white;
+    }
+
+    th {
+        padding: 1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+    }
+
+    td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--gray-200);
+        color: var(--gray-700);
+    }
+
+    tr {
+        transition: background-color 0.3s ease;
+    }
+
+    tr:hover {
+        background-color: var(--gray-100);
+    }
+
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.8; }
+        100% { opacity: 1; }
+    }
+
+    .status-confirmed {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+    }
+
+    .status-pending {
+        background: linear-gradient(135deg, #ffc107, #fd7e14);
+        color: white;
+    }
+
+    .status-cancelled {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+    }
+
+    .status-default {
+        background: linear-gradient(135deg, #6c757d, #5a6268);
+        color: white;
+    }
+
+    .action-btn {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 25px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+        margin: 0.25rem;
+    }
+
+    .btn-view {
+        background: linear-gradient(135deg, var(--teal), var(--teal-light));
+        color: white;
+    }
+
+    .btn-view:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,128,128,0.4);
+    }
+
+    .btn-edit {
+        background: linear-gradient(135deg, var(--warm), var(--warm-light));
+        color: var(--gray-800);
+    }
+
+    .btn-edit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255,215,0,0.4);
+    }
+
+    .btn-cancel {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+    }
+
+    .btn-cancel:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(220,53,69,0.4);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: var(--gray-500);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        color: var(--gray-400);
+    }
+
+    .empty-state p {
+        font-size: 1.2rem;
+        margin-bottom: 2rem;
+    }
+
+    /* Modal Styles for Guest Dashboard */
+    .booking-detail-modal {
+        padding: 1rem;
+    }
+
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 1rem;
+        border-bottom: 1px solid var(--gray-200);
+    }
+
+    .detail-label {
+        font-weight: 600;
+        color: var(--gray-700);
+    }
+
+    .detail-value {
+        color: var(--gray-900);
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 10px;
+        background: var(--gray-200);
+        border-radius: 5px;
+        overflow: hidden;
+        margin: 1rem 0;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--teal), var(--warm));
+        transition: width 0.3s ease;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .dashboard-header {
+            padding: 1.5rem;
+        }
+
+        .welcome-text h1 {
+            font-size: 2rem;
+        }
+
+        .stats-container {
+            grid-template-columns: 1fr;
+        }
+
+        .bookings-section {
+            padding: 1rem;
+        }
+
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .filter-bar {
+            width: 100%;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .filter-btn {
+            white-space: nowrap;
+        }
+    }
+
+    /* Toast Notifications */
+    .toast {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: white;
+        border-radius: 10px;
+        padding: 1rem 1.5rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        z-index: 3000;
+        animation: slideInRight 0.3s ease;
+    }
+
+    .toast-success {
+        border-left: 4px solid #28a745;
+    }
+
+    .toast-error {
+        border-left: 4px solid #dc3545;
+    }
+
+    .toast i {
+        font-size: 1.5rem;
+    }
+
+    .toast-success i {
+        color: #28a745;
+    }
+
+    .toast-error i {
+        color: #dc3545;
+    }
+</style>
+
+<div class="dashboard-header">
+    <div class="welcome-section">
+        <div class="welcome-text">
+            <h1>Welcome back, {{ user.username }}! 👋</h1>
+            <p><i class="fas fa-calendar-alt"></i> {{ request.user.email }} | Member since {{ user.date_joined|date:"F Y" }}</p>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'rooms:room_list' %}" class="action-btn btn-view" style="padding: 1rem 2rem;">
+                <i class="fas fa-plus-circle"></i> Book New Room
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-container">
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-calendar-check"></i>
+        </div>
+        <div class="stat-value">{{ bookings.count }}</div>
+        <div class="stat-label">Total Bookings</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-value">{{ bookings.pending|default:"0" }}</div>
+        <div class="stat-label">Pending Bookings</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-value">{{ bookings.confirmed|default:"0" }}</div>
+        <div class="stat-label">Confirmed Bookings</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">
+            <i class="fas fa-times-circle"></i>
+        </div>
+        <div class="stat-value">{{ bookings.cancelled|default:"0" }}</div>
+        <div class="stat-label">Cancelled Bookings</div>
+    </div>
+</div>
+
+<!-- Bookings Section -->
+<div class="bookings-section">
+    <div class="section-header">
+        <h2><i class="fas fa-list-alt"></i> My Booking History</h2>
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterBookings('all')">All</button>
+            <button class="filter-btn" onclick="filterBookings('pending')">Pending</button>
+            <button class="filter-btn" onclick="filterBookings('confirmed')">Confirmed</button>
+            <button class="filter-btn" onclick="filterBookings('cancelled')">Cancelled</button>
+        </div>
+    </div>
+
+    {% if bookings %}
+    <div class="table-container">
+        <table id="bookings-table">
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Room</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                    <th>Nights</th>
+                    <th>Total Price</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr class="booking-row" data-status="{{ booking.status }}">
+                    <td>
+                        <strong>#{{ booking.booking_reference }}</strong>
+                        <br>
+                        <small>{{ booking.booking_date|date:"M d, Y" }}</small>
+                    </td>
+                    <td>
+                        Room {{ booking.room.room_number }}
+                        <br>
+                        <small>{{ booking.room.get_room_type_display }}</small>
+                    </td>
+                    <td>{{ booking.check_in|date:"M d, Y" }}</td>
+                    <td>{{ booking.check_out|date:"M d, Y" }}</td>
+                    <td>{{ booking.nights }} nights</td>
+                    <td><strong>{{ booking.total_price }} TZS</strong></td>
+                    <td>
+                        <span class="status-badge status-{{ booking.status }}">
+                            <i class="fas 
+                                {% if booking.status == 'confirmed' %}fa-check-circle
+                                {% elif booking.status == 'pending' %}fa-clock
+                                {% elif booking.status == 'cancelled' %}fa-times-circle
+                                {% else %}fa-question-circle{% endif %}">
+                            </i>
+                            {{ booking.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-badge status-{{ booking.payment_status }}">
+                            <i class="fas 
+                                {% if booking.payment_status == 'paid' %}fa-check-circle
+                                {% elif booking.payment_status == 'partial' %}fa-adjust
+                                {% else %}fa-times-circle{% endif %}">
+                            </i>
+                            {{ booking.get_payment_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="action-btn btn-view" onclick="viewBookingDetails({{ booking.id }})">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        {% if booking.status == 'pending' %}
+                            <button class="action-btn btn-edit" onclick="editBooking({{ booking.id }})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn btn-cancel" onclick="cancelBooking({{ booking.id }})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-calendar-times"></i>
+        <p>You haven't made any bookings yet.</p>
+        <a href="{% url 'rooms:room_list' %}" class="action-btn btn-view" style="padding: 1rem 2rem;">
+            <i class="fas fa-bed"></i> Browse Available Rooms
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Upcoming Stays Section -->
+{% if upcoming_stays %}
+<div class="bookings-section">
+    <div class="section-header">
+        <h2><i class="fas fa-calendar-alt"></i> Upcoming Stays</h2>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+        {% for booking in upcoming_stays %}
+        <div class="stat-card" style="padding: 0; overflow: hidden;">
+            <div style="background: linear-gradient(135deg, var(--teal), var(--teal-light)); padding: 1rem; color: white;">
+                <h3 style="margin: 0;">Room {{ booking.room.room_number }}</h3>
+                <small>{{ booking.room.get_room_type_display }}</small>
+            </div>
+            <div style="padding: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                    <span><i class="fas fa-calendar-check"></i> Check In:</span>
+                    <strong>{{ booking.check_in|date:"M d, Y" }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                    <span><i class="fas fa-calendar-times"></i> Check Out:</span>
+                    <strong>{{ booking.check_out|date:"M d, Y" }}</strong>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ booking.days_until }}%"></div>
+                </div>
+                <p style="text-align: center; margin: 1rem 0;">{{ booking.days_until }} days until check-in</p>
+                <button class="action-btn btn-view" style="width: 100%;" onclick="viewBookingDetails({{ booking.id }})">
+                    View Details
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<script>
+    // Filter bookings by status
+    function filterBookings(status) {
+        const rows = document.querySelectorAll('.booking-row');
+        const buttons = document.querySelectorAll('.filter-btn');
+        
+        buttons.forEach(btn => {
+            btn.classList.remove('active');
+            if(btn.textContent.toLowerCase().includes(status)) {
+                btn.classList.add('active');
+            }
+        });
+        
+        rows.forEach(row => {
+            if(status === 'all' || row.dataset.status === status) {
+                row.style.display = '';
+                row.classList.add('animate__animated', 'animate__fadeIn');
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+    
+    // View booking details in modal
+    function viewBookingDetails(bookingId) {
+        fetch(`/bookings/${bookingId}/`)
+            .then(response => response.text())
+            .then(html => {
+                const modalContent = `
+                    <div class="booking-detail-modal">
+                        ${html}
+                    </div>
+                `;
+                openModal(modalContent);
+            });
+    }
+    
+    // Edit booking
+    function editBooking(bookingId) {
+        window.location.href = `/bookings/${bookingId}/update/`;
+    }
+    
+    // Cancel booking with confirmation
+    function cancelBooking(bookingId) {
+        const modalContent = `
+            <div class="modal-header">
+                <h2>Cancel Booking</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to cancel this booking? This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="action-btn btn-edit" onclick="closeModal()">No, Keep It</button>
+                <form action="/bookings/${bookingId}/cancel/" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="action-btn btn-cancel">Yes, Cancel Booking</button>
+                </form>
+            </div>
+        `;
+        openModal(modalContent);
+    }
+    
+    // Calculate statistics
+    document.addEventListener('DOMContentLoaded', function() {
+        const bookings = document.querySelectorAll('.booking-row');
+        let pending = 0, confirmed = 0, cancelled = 0;
+        
+        bookings.forEach(row => {
+            const status = row.dataset.status;
+            if(status === 'pending') pending++;
+            else if(status === 'confirmed') confirmed++;
+            else if(status === 'cancelled') cancelled++;
+        });
+        
+        // Update stat cards if they exist
+        const statValues = document.querySelectorAll('.stat-value');
+        if(statValues.length > 1) {
+            statValues[1].textContent = pending;
+            statValues[2].textContent = confirmed;
+            statValues[3].textContent = cancelled;
+        }
+    });
+    
+    // Auto-refresh data every 30 seconds
+    setInterval(function() {
+        location.reload();
+    }, 30000);
+</script>
+{% endblock %}

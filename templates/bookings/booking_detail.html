@@ -1,0 +1,1197 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Booking #{{ booking.booking_reference }} - Details{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #0f766e;
+        --primary-light: #14b8a6;
+        --primary-dark: #0a5c55;
+        --success: #10b981;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+        --gray-50: #f9fafb;
+        --gray-100: #f3f4f6;
+        --gray-200: #e5e7eb;
+        --gray-300: #d1d5db;
+        --gray-600: #4b5563;
+        --gray-700: #374151;
+        --gray-800: #1f2937;
+        --shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+        --radius: 0.5rem;
+        --radius-lg: 1rem;
+        --radius-xl: 1.5rem;
+        --radius-full: 9999px;
+    }
+
+    .booking-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    /* Header */
+    .booking-header {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        border-radius: var(--radius-xl);
+        padding: 2rem;
+        margin-bottom: 2rem;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .booking-ref {
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .booking-status {
+        padding: 0.5rem 1.5rem;
+        border-radius: var(--radius-full);
+        background: rgba(255,255,255,0.2);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* Grid Layout */
+    .booking-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    @media (max-width: 768px) {
+        .booking-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Cards */
+    .info-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        box-shadow: var(--shadow);
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--gray-200);
+    }
+
+    .card-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--gray-200);
+    }
+
+    .card-title i {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.1rem;
+    }
+
+    /* Info Rows */
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--gray-200);
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        color: var(--gray-600);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .info-label i {
+        color: var(--primary);
+        width: 20px;
+    }
+
+    .info-value {
+        font-weight: 600;
+        color: var(--gray-800);
+    }
+
+    /* Room Preview */
+    .room-preview {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        padding: 1rem;
+        background: var(--gray-50);
+        border-radius: var(--radius);
+        margin-bottom: 1rem;
+    }
+
+    .room-image {
+        width: 80px;
+        height: 80px;
+        border-radius: var(--radius);
+        background-size: cover;
+        background-position: center;
+    }
+
+    .room-info h4 {
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 0.25rem;
+    }
+
+    .room-info p {
+        color: var(--gray-600);
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* Payment Section */
+    .payment-progress {
+        margin: 1.5rem 0;
+    }
+
+    .progress-bar {
+        height: 12px;
+        background: var(--gray-200);
+        border-radius: var(--radius-full);
+        overflow: hidden;
+        margin-bottom: 0.5rem;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--success), #34d399);
+        transition: width 0.3s ease;
+    }
+
+    .payment-summary {
+        background: var(--gray-50);
+        border-radius: var(--radius);
+        padding: 1rem;
+        margin-top: 1rem;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+    }
+
+    .summary-row.total {
+        font-weight: 700;
+        color: var(--primary);
+        border-top: 2px solid var(--gray-300);
+        margin-top: 0.5rem;
+        padding-top: 1rem;
+    }
+
+    .badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: var(--radius-full);
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .badge.paid { background: #d1fae5; color: #065f46; }
+    .badge.unpaid { background: #fee2e2; color: #991b1b; }
+    .badge.partial { background: #fef3c7; color: #92400e; }
+    .badge.pending { background: #fed7aa; color: #92400e; }
+    .badge.confirmed { background: #d1fae5; color: #065f46; }
+    .badge.checked_in { background: #dbeafe; color: #1e40af; }
+    .badge.checked_out { background: #e5e7eb; color: #4b5563; }
+    .badge.cancelled { background: #fee2e2; color: #991b1b; }
+
+    /* Timeline */
+    .timeline {
+        position: relative;
+        padding-left: 2rem;
+    }
+
+    .timeline-item {
+        position: relative;
+        padding-bottom: 1.5rem;
+        border-left: 2px solid var(--gray-300);
+        padding-left: 1.5rem;
+    }
+
+    .timeline-item:last-child {
+        border-left-color: transparent;
+    }
+
+    .timeline-dot {
+        position: absolute;
+        left: -0.5rem;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background: var(--primary);
+        border: 2px solid white;
+    }
+
+    .timeline-date {
+        font-size: 0.85rem;
+        color: var(--gray-500);
+        margin-bottom: 0.25rem;
+    }
+
+    .timeline-title {
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 0.25rem;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: var(--radius);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+    }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-warning { background: var(--warning); color: white; }
+    .btn-secondary { background: var(--gray-200); color: var(--gray-700); }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    /* Modal */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-container {
+        background: white;
+        border-radius: var(--radius-lg);
+        width: 90%;
+        max-width: 500px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+
+    .modal-header {
+        background: var(--primary);
+        color: white;
+        padding: 1.5rem;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.5rem;
+        cursor: pointer;
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+    }
+
+    .modal-footer {
+        padding: 1.5rem;
+        border-top: 1px solid var(--gray-200);
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 500;
+        color: var(--gray-700);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 2px solid var(--gray-200);
+        border-radius: var(--radius);
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(15,118,110,0.1);
+    }
+
+    /* Toast Notifications */
+    .toast {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 1rem 1.5rem;
+        border-radius: var(--radius);
+        color: white;
+        box-shadow: var(--shadow-lg);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        animation: slideInRight 0.3s ease;
+    }
+
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+    .toast.warning { background: var(--warning); }
+
+    @keyframes slideInRight {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    @keyframes slideOutRight {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="booking-container">
+    <!-- Header -->
+    <div class="booking-header">
+        <div>
+            <div class="booking-ref">#{{ booking.booking_reference }}</div>
+            <div style="opacity: 0.9;">Booked on {{ booking.booking_date|date:"F d, Y" }} at {{ booking.booking_date|time:"H:i" }}</div>
+        </div>
+        <div class="booking-status">
+            <i class="fas 
+                {% if booking.status == 'confirmed' %}fa-check-circle
+                {% elif booking.status == 'pending' %}fa-clock
+                {% elif booking.status == 'checked_in' %}fa-door-open
+                {% elif booking.status == 'checked_out' %}fa-check-double
+                {% elif booking.status == 'cancelled' %}fa-times-circle
+                {% endif %}">
+            </i>
+            {{ booking.get_status_display }}
+        </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="booking-grid">
+        <!-- Left Column -->
+        <div>
+            <!-- Guest Info -->
+            <div class="info-card">
+                <div class="card-title">
+                    <i class="fas fa-user"></i>
+                    Guest Information
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-user-circle"></i> Name</span>
+                    <span class="info-value">{{ booking.guest.get_full_name|default:booking.guest.username }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-envelope"></i> Email</span>
+                    <span class="info-value">{{ booking.guest.email }}</span>
+                </div>
+                {% if booking.guest.profile.phone_number %}
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-phone"></i> Phone</span>
+                    <span class="info-value">{{ booking.guest.profile.phone_number }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Room Details -->
+            <div class="info-card">
+                <div class="card-title">
+                    <i class="fas fa-bed"></i>
+                    Room Details
+                </div>
+                
+                <div class="room-preview">
+                    <div class="room-image" style="background-image: url('{% if booking.room.image %}{{ booking.room.image.url }}{% else %}https://via.placeholder.com/80x80?text=No+Image{% endif %}')"></div>
+                    <div class="room-info">
+                        <h4>Room {{ booking.room.room_number }}</h4>
+                        <p><i class="fas fa-tag"></i> {{ booking.room.get_room_type_display }}</p>
+                        <p><i class="fas fa-users"></i> Capacity: {{ booking.room.capacity }} guests</p>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-align-left"></i> Description</span>
+                    <span class="info-value">{{ booking.room.description|truncatechars:100 }}</span>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="info-card">
+                <div class="card-title">
+                    <i class="fas fa-clock"></i>
+                    Timeline
+                </div>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-date">{{ booking.booking_date|date:"M d, Y H:i" }}</div>
+                        <div class="timeline-title">Booking Created</div>
+                    </div>
+                    
+                    {% if booking.status == 'confirmed' or booking.status == 'checked_in' or booking.status == 'checked_out' %}
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-date">{{ booking.updated_at|date:"M d, Y H:i" }}</div>
+                        <div class="timeline-title">Booking Confirmed</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if booking.status == 'checked_in' or booking.status == 'checked_out' %}
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-date">{{ booking.updated_at|date:"M d, Y H:i" }}</div>
+                        <div class="timeline-title">Checked In</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if booking.status == 'checked_out' %}
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-date">{{ booking.updated_at|date:"M d, Y H:i" }}</div>
+                        <div class="timeline-title">Checked Out</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if booking.status == 'cancelled' %}
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-date">{{ booking.updated_at|date:"M d, Y H:i" }}</div>
+                        <div class="timeline-title">Booking Cancelled</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if booking.special_requests %}
+            <div class="info-card">
+                <div class="card-title">
+                    <i class="fas fa-comment"></i>
+                    Special Requests
+                </div>
+                <p>{{ booking.special_requests }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column -->
+        <div>
+            <!-- Stay Details -->
+            <div class="info-card">
+                <div class="card-title">
+                    <i class="fas fa-calendar-alt"></i>
+                    Stay Details
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-sign-in-alt"></i> Check In</span>
+                    <span class="info-value">{{ booking.check_in|date:"M d, Y" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-sign-out-alt"></i> Check Out</span>
+                    <span class="info-value">{{ booking.check_out|date:"M d, Y" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-moon"></i> Nights</span>
+                    <span class="info-value">{{ booking.nights }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fas fa-users"></i> Guests</span>
+                    <span class="info-value">{{ booking.guests_count }}</span>
+                </div>
+            </div>
+
+            <!-- Payment Information -->
+            <div class="info-card">
+                <div class="card-title">
+                    <i class="fas fa-credit-card"></i>
+                    Payment Information
+                </div>
+
+                <!-- Payment Status Badge -->
+                <div style="text-align: center; margin-bottom: 1rem;">
+                    <span class="badge {{ booking.payment_status }}" style="font-size: 1rem; padding: 0.5rem 1.5rem;">
+                        {{ booking.get_payment_status_display }}
+                    </span>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="payment-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ payment_percentage }}%;"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                        <span>Paid: {{ total_paid|floatformat:0 }} TZS</span>
+                        <span>Total: {{ booking.total_price|floatformat:0 }} TZS</span>
+                    </div>
+                </div>
+
+                <!-- Price Breakdown -->
+                <div class="payment-summary">
+                    <div class="summary-row">
+                        <span>Price per night</span>
+                        <span>{{ booking.room.price_per_night|floatformat:0 }} TZS</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Number of nights</span>
+                        <span>{{ booking.nights }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span>{{ booking.total_price|floatformat:0 }} TZS</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Balance Due</span>
+                        <span style="color: {% if balance > 0 %}var(--danger){% else %}var(--success){% endif %};">
+                            {{ balance|floatformat:0 }} TZS
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Payment History -->
+                {% if payments %}
+                <div style="margin-top: 1.5rem;">
+                    <h4 style="font-size: 1rem; margin-bottom: 1rem;">Payment History</h4>
+                    {% for payment in payments %}
+                    <div class="info-row" style="background: var(--gray-50); padding: 0.5rem; border-radius: var(--radius); margin-bottom: 0.5rem;">
+                        <span class="info-label">
+                            <i class="fas fa-receipt"></i>
+                            {{ payment.payment_date|date:"M d, Y H:i" }}
+                        </span>
+                        <span class="info-value">{{ payment.amount|floatformat:0 }} TZS</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        {% if user == booking.guest %}
+            <!-- Guest Actions -->
+            {% if booking.status == 'pending' %}
+                <a href="{% url 'bookings:update_booking' booking.id %}" class="btn btn-primary">
+                    <i class="fas fa-edit"></i> Modify Booking
+                </a>
+                <!-- <button class="btn btn-danger" onclick="openGuestCancelModal({{ booking.id }})">
+                    <i class="fas fa-times-circle"></i> Cancel Booking
+                </button> -->
+            {% elif booking.status == 'confirmed' %}
+                <!-- Guest can still cancel confirmed bookings? Uncomment if allowed -->
+                <!-- 
+                <button class="btn btn-danger" onclick="openGuestCancelModal({{ booking.id }})">
+                    <i class="fas fa-times-circle"></i> Cancel Booking
+                </button>
+                -->
+            {% endif %}
+        {% elif user.profile.user_type == 'staff' %}
+            <!-- Staff Actions -->
+            {% if booking.status == 'pending' %}
+                <button class="btn btn-success" onclick="openConfirmModal({{ booking.id }})">
+                    <i class="fas fa-check-circle"></i> Confirm Booking
+                </button>
+                <button class="btn btn-danger" onclick="openStaffCancelModal({{ booking.id }})">
+                    <i class="fas fa-times-circle"></i> Cancel Booking
+                </button>
+            {% endif %}
+            
+            {% if booking.status == 'confirmed' %}
+                <button class="btn btn-primary" onclick="openCheckInModal({{ booking.id }})">
+                    <i class="fas fa-sign-in-alt"></i> Check In
+                </button>
+                <button class="btn btn-danger" onclick="openStaffCancelModal({{ booking.id }})">
+                    <i class="fas fa-times-circle"></i> Cancel Booking
+                </button>
+            {% endif %}
+            
+            {% if booking.status == 'checked_in' %}
+                <button class="btn btn-warning" onclick="openCheckOutModal({{ booking.id }})">
+                    <i class="fas fa-sign-out-alt"></i> Check Out
+                </button>
+            {% endif %}
+            
+            {% if booking.payment_status != 'paid' %}
+                <button class="btn btn-success" onclick="openPaymentModal({{ booking.id }})">
+                    <i class="fas fa-credit-card"></i> Process Payment
+                </button>
+            {% endif %}
+            
+            {% if booking.status != 'cancelled' and booking.status != 'checked_out' and booking.status != 'pending' %}
+                <button class="btn btn-danger" onclick="openStaffCancelModal({{ booking.id }})">
+                    <i class="fas fa-times-circle"></i> Cancel Booking
+                </button>
+            {% endif %}
+        {% endif %}
+        
+        <button class="btn btn-secondary" onclick="window.print()">
+            <i class="fas fa-print"></i> Print
+        </button>
+        
+        <a href="javascript:history.back()" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+
+<!-- Modal Overlay -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-container" id="modalContainer">
+        <!-- Content will be loaded dynamically -->
+    </div>
+</div>
+
+<script>
+    // CSRF Token helper
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    const csrftoken = getCookie('csrftoken');
+
+    // Modal functions
+    function openModal(title, content, footer = '') {
+        const modal = document.getElementById('modalContainer');
+        modal.innerHTML = `
+            <div class="modal-header">
+                <h3>${title}</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">${content}</div>
+            ${footer ? `<div class="modal-footer">${footer}</div>` : ''}
+        `;
+        document.getElementById('modalOverlay').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('modalOverlay').classList.remove('active');
+    }
+
+    // Toast notification
+    function showToast(message, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `
+            <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
+            <span>${message}</span>
+        `;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.animation = 'slideOutRight 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    // ========== GUEST CANCEL BOOKING ==========
+    function openGuestCancelModal(bookingId) {
+        const content = `
+            <p>Are you sure you want to cancel this booking?</p>
+            <p class="text-danger" style="color: var(--danger);"><strong>This action cannot be undone.</strong></p>
+            <div class="form-group">
+                <label for="cancelReason">Reason for cancellation (optional)</label>
+                <textarea class="form-control" id="cancelReason" rows="3" placeholder="Tell us why you're cancelling..."></textarea>
+            </div>
+        `;
+        const footer = `
+            <button class="btn btn-secondary" onclick="closeModal()">No, Keep Booking</button>
+            <button class="btn btn-danger" onclick="submitGuestCancel(${bookingId})">Yes, Cancel Booking</button>
+        `;
+        openModal('Cancel Booking', content, footer);
+    }
+
+    function submitGuestCancel(bookingId) {
+        const reason = document.getElementById('cancelReason')?.value || '';
+        
+        const btn = document.querySelector('.modal-footer .btn-danger');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        btn.disabled = true;
+        
+        fetch(`/bookings/${bookingId}/cancel/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ reason: reason, cancelled_by: 'guest' })
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(err => { throw err; });
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                showToast(data.message || 'Booking cancelled successfully', 'success');
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                showToast(data.error || 'Failed to cancel booking', 'error');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast(error.error || 'An error occurred', 'error');
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+
+    // ========== STAFF CANCEL BOOKING ==========
+    function openStaffCancelModal(bookingId) {
+        const content = `
+            <p>Are you sure you want to cancel this booking?</p>
+            <p class="text-danger" style="color: var(--danger);"><strong>This action cannot be undone.</strong></p>
+            <div class="form-group">
+                <label for="cancelReason">Reason for cancellation</label>
+                <textarea class="form-control" id="cancelReason" rows="3" placeholder="Enter reason for cancellation..." required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="notifyGuest">
+                    <input type="checkbox" id="notifyGuest" checked> Notify guest via email
+                </label>
+            </div>
+        `;
+        const footer = `
+            <button class="btn btn-secondary" onclick="closeModal()">Go Back</button>
+            <button class="btn btn-danger" onclick="submitStaffCancel(${bookingId})">Yes, Cancel Booking</button>
+        `;
+        openModal('Cancel Booking (Staff)', content, footer);
+    }
+
+    function submitStaffCancel(bookingId) {
+        const reason = document.getElementById('cancelReason')?.value;
+        const notifyGuest = document.getElementById('notifyGuest')?.checked || false;
+        
+        if (!reason) {
+            showToast('Please provide a reason for cancellation', 'warning');
+            return;
+        }
+        
+        const btn = document.querySelector('.modal-footer .btn-danger');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        btn.disabled = true;
+        
+        fetch(`/bookings/${bookingId}/cancel/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ 
+                reason: reason, 
+                cancelled_by: 'staff',
+                notify_guest: notifyGuest 
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(err => { throw err; });
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                showToast(data.message || 'Booking cancelled successfully', 'success');
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                showToast(data.error || 'Failed to cancel booking', 'error');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast(error.error || 'An error occurred', 'error');
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+
+    // ========== CONFIRM BOOKING ==========
+    function openConfirmModal(bookingId) {
+        const content = `
+            <p>Confirm this booking?</p>
+            <p>This will change the booking status from <strong>Pending</strong> to <strong>Confirmed</strong>.</p>
+        `;
+        const footer = `
+            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-success" onclick="submitConfirm(${bookingId})">Confirm Booking</button>
+        `;
+        openModal('Confirm Booking', content, footer);
+    }
+
+    function submitConfirm(bookingId) {
+        const btn = document.querySelector('.modal-footer .btn-success');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        btn.disabled = true;
+        
+        fetch(`/bookings/${bookingId}/confirm/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(err => { throw err; });
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                showToast(data.message || 'Booking confirmed successfully', 'success');
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                showToast(data.error || 'Failed to confirm booking', 'error');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast(error.error || 'An error occurred', 'error');
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+
+    // ========== CHECK IN ==========
+    function openCheckInModal(bookingId) {
+        const content = `
+            <form id="checkInForm">
+                <div class="form-group">
+                    <label>ID Verification</label>
+                    <input type="text" class="form-control" id="idNumber" placeholder="Guest ID Number" required>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea class="form-control" id="notes" rows="3" placeholder="Any special notes..."></textarea>
+                </div>
+            </form>
+        `;
+        const footer = `
+            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="submitCheckIn(${bookingId})">Check In</button>
+        `;
+        openModal('Check In Guest', content, footer);
+    }
+
+    function submitCheckIn(bookingId) {
+        const idNumber = document.getElementById('idNumber')?.value;
+        if (!idNumber) {
+            showToast('ID verification is required', 'warning');
+            return;
+        }
+        
+        const btn = document.querySelector('.modal-footer .btn-primary');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        btn.disabled = true;
+        
+        const data = {
+            id_number: idNumber,
+            notes: document.getElementById('notes')?.value || ''
+        };
+
+        fetch(`/bookings/${bookingId}/check-in/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(err => { throw err; });
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                showToast(data.message || 'Check-in successful', 'success');
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                showToast(data.error || 'Check-in failed', 'error');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast(error.error || 'An error occurred', 'error');
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+
+    // ========== CHECK OUT ==========
+    function openCheckOutModal(bookingId) {
+        const content = `
+            <form id="checkOutForm">
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select class="form-control" id="paymentMethod">
+                        <option value="cash">Cash</option>
+                        <option value="card">Credit Card</option>
+                        <option value="mobile">Mobile Money</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea class="form-control" id="notes" rows="3"></textarea>
+                </div>
+            </form>
+        `;
+        const footer = `
+            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-warning" onclick="submitCheckOut(${bookingId})">Check Out</button>
+        `;
+        openModal('Check Out Guest', content, footer);
+    }
+
+    function submitCheckOut(bookingId) {
+        const btn = document.querySelector('.modal-footer .btn-warning');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        btn.disabled = true;
+        
+        const data = {
+            payment_method: document.getElementById('paymentMethod')?.value || 'cash',
+            notes: document.getElementById('notes')?.value || ''
+        };
+
+        fetch(`/bookings/${bookingId}/check-out/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(err => { throw err; });
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                showToast(data.message || 'Check-out successful', 'success');
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                showToast(data.error || 'Check-out failed', 'error');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast(error.error || 'An error occurred', 'error');
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+
+    // ========== PROCESS PAYMENT ==========
+    function openPaymentModal(bookingId) {
+        const balance = {{ balance|floatformat:0 }};
+        
+        const content = `
+            <form id="paymentForm">
+                <div class="form-group">
+                    <label>Amount (TZS)</label>
+                    <input type="number" class="form-control" id="amount" 
+                           value="${balance}" 
+                           min="1" max="${balance}" required>
+                </div>
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select class="form-control" id="paymentMethod">
+                        <option value="cash">Cash</option>
+                        <option value="card">Credit Card</option>
+                        <option value="mobile">Mobile Money</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea class="form-control" id="notes" rows="3"></textarea>
+                </div>
+            </form>
+        `;
+        const footer = `
+            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-success" onclick="submitPayment(${bookingId})">Process Payment</button>
+        `;
+        openModal('Process Payment', content, footer);
+    }
+
+    function submitPayment(bookingId) {
+        const amount = document.getElementById('amount')?.value;
+        if (!amount || amount <= 0) {
+            showToast('Please enter a valid amount', 'warning');
+            return;
+        }
+        
+        const btn = document.querySelector('.modal-footer .btn-success');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        btn.disabled = true;
+        
+        const data = {
+            amount: amount,
+            payment_method: document.getElementById('paymentMethod')?.value || 'cash',
+            notes: document.getElementById('notes')?.value || ''
+        };
+
+        fetch(`/bookings/${bookingId}/payment/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(err => { throw err; });
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                showToast(data.message || 'Payment processed successfully', 'success');
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                showToast(data.error || 'Payment failed', 'error');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast(error.error || 'An error occurred', 'error');
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('modalOverlay').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeModal();
+        }
+    });
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeModal();
+        }
+    });
+</script>
+{% endblock %}

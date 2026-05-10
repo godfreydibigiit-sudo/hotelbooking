@@ -1,0 +1,1840 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if room %}Edit{% else %}Add New{% endif %} Room{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+<style>
+    :root {
+        --primary: #0f766e;
+        --primary-light: #14b8a6;
+        --primary-dark: #0a5c55;
+        --primary-soft: rgba(15, 118, 110, 0.1);
+        --gray-50: #f9fafb;
+        --gray-100: #f3f4f6;
+        --gray-200: #e5e7eb;
+        --gray-300: #d1d5db;
+        --gray-400: #9ca3af;
+        --gray-500: #6b7280;
+        --gray-600: #4b5563;
+        --gray-700: #374151;
+        --gray-800: #1f2937;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #dc2626;
+        --info: #3b82f6;
+        --radius: 12px;
+        --radius-lg: 16px;
+        --radius-full: 9999px;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow: 0 10px 25px rgba(0,0,0,0.08);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+        min-height: 100vh;
+    }
+
+    .room-wrapper {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 20px;
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .room-card {
+        background: #fff;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-xl);
+        overflow: hidden;
+        position: relative;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .room-card:hover {
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.12);
+    }
+
+    .room-header {
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        color: white;
+        padding: 40px 30px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .room-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .room-header i {
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+        position: relative;
+        z-index: 1;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .room-header h2 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 2.2rem;
+        position: relative;
+        z-index: 1;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .room-header p {
+        margin-top: 0.5rem;
+        opacity: 0.95;
+        font-size: 1rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .room-body {
+        padding: 40px;
+    }
+
+    /* Progress Steps */
+    .form-progress {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 40px;
+        position: relative;
+        padding: 0 20px;
+    }
+
+    .form-progress::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 40px;
+        right: 40px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary) 0%, var(--gray-200) 100%);
+        z-index: 1;
+        border-radius: var(--radius-full);
+    }
+
+    .progress-step {
+        position: relative;
+        z-index: 2;
+        background: white;
+        padding: 0 10px;
+        text-align: center;
+        flex: 1;
+    }
+
+    .step-circle {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: white;
+        border: 3px solid var(--gray-200);
+        color: var(--gray-400);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.2rem;
+        margin: 0 auto 10px;
+        transition: all 0.3s ease;
+    }
+
+    .progress-step.active .step-circle {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: white;
+        transform: scale(1.1);
+        box-shadow: 0 0 20px rgba(15, 118, 110, 0.3);
+    }
+
+    .progress-step.completed .step-circle {
+        background: var(--success);
+        border-color: var(--success);
+        color: white;
+    }
+
+    .step-label {
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--gray-500);
+        transition: color 0.3s ease;
+    }
+
+    .progress-step.active .step-label {
+        color: var(--primary);
+        font-weight: 600;
+    }
+
+    /* Section Styling */
+    .form-section {
+        background: var(--gray-50);
+        border-radius: var(--radius-lg);
+        padding: 25px;
+        margin-bottom: 30px;
+        border: 1px solid var(--gray-200);
+        transition: all 0.3s ease;
+        animation: slideIn 0.5s ease-out;
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .form-section:hover {
+        border-color: var(--primary);
+        box-shadow: var(--shadow-md);
+    }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--gray-200);
+        color: var(--primary);
+    }
+
+    .section-title i {
+        width: 35px;
+        height: 35px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1rem;
+    }
+
+    /* Form Groups */
+    .form-group {
+        margin-bottom: 20px;
+        position: relative;
+    }
+
+    .form-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--gray-700);
+        font-size: 0.95rem;
+    }
+
+    .form-label i {
+        color: var(--primary);
+        width: 20px;
+    }
+
+    .form-label .required {
+        color: var(--danger);
+        font-size: 0.75rem;
+        margin-left: 4px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 16px;
+        border-radius: var(--radius);
+        border: 2px solid var(--gray-200);
+        font-size: 0.95rem;
+        transition: all 0.3s;
+        background: white;
+    }
+
+    .form-control:hover {
+        border-color: var(--gray-300);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .form-control.is-invalid {
+        border-color: var(--danger);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23dc2626' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='12' y1='8' x2='12' y2='12'%3E%3C/line%3E%3Cline x1='12' y1='16' x2='12.01' y2='16'%3E%3C/line%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 1rem;
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    select.form-control {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 1rem;
+        padding-right: 2.5rem;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .error-text {
+        color: var(--danger);
+        font-size: 0.85rem;
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        animation: shake 0.5s ease;
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); }
+        20%, 40%, 60%, 80% { transform: translateX(2px); }
+    }
+
+    .form-text {
+        font-size: 0.8rem;
+        color: var(--gray-500);
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    /* Amenities Grid */
+    .amenities-section {
+        margin-top: 20px;
+    }
+
+    .amenities-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 12px;
+        margin-top: 15px;
+        padding: 10px;
+        background: white;
+        border-radius: var(--radius);
+        border: 1px solid var(--gray-200);
+    }
+
+    .amenity-item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 15px;
+        background: var(--gray-50);
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.9); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    .amenity-item:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--primary);
+    }
+
+    .amenity-item input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: var(--primary);
+    }
+
+    .amenity-item i {
+        width: 24px;
+        color: var(--primary);
+        font-size: 1.1rem;
+    }
+
+    .amenity-item span {
+        flex: 1;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--gray-700);
+    }
+
+    .amenity-item.selected {
+        background: linear-gradient(135deg, var(--primary-soft), rgba(20, 184, 166, 0.05));
+        border-color: var(--primary);
+    }
+
+    /* Price Input */
+    .price-input-group {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .price-currency {
+        position: absolute;
+        left: 1rem;
+        font-weight: 600;
+        color: var(--gray-600);
+        background: linear-gradient(135deg, var(--gray-100), var(--gray-200));
+        padding: 0.3rem 0.8rem;
+        border-radius: var(--radius);
+        border-right: 2px solid var(--gray-300);
+        z-index: 1;
+    }
+
+    .price-input-group .form-control {
+        padding-left: 5rem;
+    }
+
+    /* Toggle Switch */
+    .toggle-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
+        background: var(--gray-50);
+        border-radius: var(--radius);
+        border: 1px solid var(--gray-200);
+    }
+
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 56px;
+        height: 30px;
+    }
+
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: var(--gray-300);
+        transition: .4s;
+        border-radius: 34px;
+    }
+
+    .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 22px;
+        width: 22px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: .4s;
+        border-radius: 50%;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    input:checked + .toggle-slider {
+        background: linear-gradient(135deg, var(--success), #34d399);
+    }
+
+    input:checked + .toggle-slider:before {
+        transform: translateX(26px);
+    }
+
+    .toggle-label {
+        font-weight: 500;
+        color: var(--gray-700);
+    }
+
+    .toggle-label i {
+        color: var(--primary);
+        margin-right: 6px;
+    }
+
+    /* Image Upload */
+    .image-upload-area {
+        border: 2px dashed var(--gray-300);
+        border-radius: var(--radius-lg);
+        padding: 30px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        background: linear-gradient(135deg, var(--gray-50), white);
+        position: relative;
+        margin-bottom: 20px;
+    }
+
+    .image-upload-area:hover {
+        border-color: var(--primary);
+        background: linear-gradient(135deg, rgba(15, 118, 110, 0.05), white);
+        transform: translateY(-2px);
+    }
+
+    .image-upload-area i {
+        font-size: 3rem;
+        color: var(--primary);
+        margin-bottom: 10px;
+        animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+    }
+
+    .upload-text {
+        font-weight: 600;
+        color: var(--gray-700);
+        margin-bottom: 5px;
+        font-size: 1.1rem;
+    }
+
+    .upload-hint {
+        font-size: 0.85rem;
+        color: var(--gray-500);
+    }
+
+    .image-upload-area input[type="file"] {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    /* Image Preview */
+    .image-preview-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .image-preview-item {
+        position: relative;
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+        aspect-ratio: 1;
+        animation: scaleIn 0.3s ease;
+    }
+
+    @keyframes scaleIn {
+        from { transform: scale(0.8); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    .image-preview-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+
+    .image-preview-item:hover img {
+        transform: scale(1.1);
+    }
+
+    .image-preview-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        opacity: 0;
+        transition: opacity 0.3s;
+        backdrop-filter: blur(4px);
+    }
+
+    .image-preview-item:hover .image-preview-overlay {
+        opacity: 1;
+    }
+
+    .preview-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: none;
+        background: white;
+        color: var(--gray-700);
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .preview-btn:hover {
+        transform: scale(1.1);
+    }
+
+    .preview-btn.delete:hover {
+        background: var(--danger);
+        color: white;
+    }
+
+    /* Room Preview Card */
+    .room-preview {
+        background: linear-gradient(135deg, var(--primary-soft), rgba(20, 184, 166, 0.05));
+        border-radius: var(--radius-lg);
+        padding: 20px;
+        margin-bottom: 30px;
+        border: 1px solid var(--primary-light);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .room-preview::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(15, 118, 110, 0.03) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+
+    .preview-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--primary);
+        font-weight: 600;
+        margin-bottom: 15px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .preview-card {
+        background: white;
+        border-radius: var(--radius);
+        padding: 20px;
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+        box-shadow: var(--shadow);
+    }
+
+    .preview-image {
+        width: 100px;
+        height: 100px;
+        border-radius: var(--radius);
+        background-size: cover;
+        background-position: center;
+        background-color: var(--gray-200);
+        border: 3px solid white;
+        box-shadow: var(--shadow);
+    }
+
+    .preview-details {
+        flex: 1;
+    }
+
+    .preview-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 5px;
+    }
+
+    .preview-type {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--gray-600);
+        margin-bottom: 5px;
+    }
+
+    .preview-price {
+        font-weight: 700;
+        color: var(--gray-800);
+        font-size: 1.2rem;
+    }
+
+    .preview-price small {
+        font-size: 0.85rem;
+        color: var(--gray-500);
+        font-weight: 400;
+    }
+
+    /* Action Buttons */
+    .btn-group {
+        margin-top: 40px;
+        display: flex;
+        gap: 20px;
+    }
+
+    .btn-primary {
+        flex: 2;
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        color: white;
+        padding: 16px 24px;
+        border: none;
+        border-radius: var(--radius);
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-primary::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.2);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+
+    .btn-primary:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 30px rgba(15, 118, 110, 0.3);
+    }
+
+    .btn-primary:active {
+        transform: translateY(-1px);
+    }
+
+    .btn-primary i {
+        transition: transform 0.3s;
+    }
+
+    .btn-primary:hover i {
+        transform: scale(1.2) rotate(360deg);
+    }
+
+    .btn-secondary {
+        flex: 1;
+        text-align: center;
+        padding: 16px 24px;
+        border-radius: var(--radius);
+        border: 2px solid var(--gray-200);
+        background: white;
+        text-decoration: none;
+        color: var(--gray-700);
+        font-weight: 600;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-secondary:hover {
+        background: var(--gray-100);
+        border-color: var(--gray-300);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+    }
+
+    .btn-secondary i {
+        transition: transform 0.3s;
+    }
+
+    .btn-secondary:hover i {
+        transform: scale(1.2);
+    }
+
+    /* Loading State */
+    .btn-primary.loading {
+        pointer-events: none;
+        opacity: 0.8;
+    }
+
+    .btn-primary.loading i {
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    /* Toast Notification */
+    .toast {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 16px 24px;
+        background: white;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-xl);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 9999;
+        animation: slideInRight 0.3s ease;
+        border-left: 4px solid var(--success);
+    }
+
+    .toast.error {
+        border-left-color: var(--danger);
+    }
+
+    @keyframes slideInRight {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    @keyframes slideOutRight {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+    }
+
+    /* Help Tooltips */
+    .help-tooltip {
+        position: relative;
+        display: inline-block;
+        margin-left: 6px;
+        color: var(--gray-400);
+        cursor: help;
+    }
+
+    .help-tooltip:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .tooltip-text {
+        visibility: hidden;
+        opacity: 0;
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%) translateY(-10px);
+        background: var(--gray-800);
+        color: white;
+        padding: 8px 12px;
+        border-radius: var(--radius);
+        font-size: 0.8rem;
+        white-space: nowrap;
+        z-index: 10;
+        transition: all 0.3s;
+        pointer-events: none;
+    }
+
+    .tooltip-text::after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        border-width: 5px;
+        border-style: solid;
+        border-color: var(--gray-800) transparent transparent transparent;
+    }
+
+    /* Floating Action Button */
+    .fab-add {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        color: white;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 10px 25px rgba(15, 118, 110, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        transition: all 0.3s;
+        z-index: 1000;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.7);
+        }
+        70% {
+            box-shadow: 0 0 0 15px rgba(15, 118, 110, 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(15, 118, 110, 0);
+        }
+    }
+
+    .fab-add:hover {
+        transform: scale(1.1) rotate(90deg);
+    }
+
+    /* Quill Editor Styles */
+    .quill-editor {
+        height: 200px;
+        margin-bottom: 0.5rem;
+        border-radius: var(--radius);
+        font-family: inherit;
+    }
+    
+    .ql-toolbar {
+        border-top-left-radius: var(--radius);
+        border-top-right-radius: var(--radius);
+        background: #f8f9fa;
+        border-color: var(--gray-200) !important;
+    }
+    
+    .ql-container {
+        border-bottom-left-radius: var(--radius);
+        border-bottom-right-radius: var(--radius);
+        border-color: var(--gray-200) !important;
+        font-size: 0.95rem;
+    }
+    
+    .ql-editor {
+        min-height: 150px;
+    }
+    
+    .char-counter {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        margin-top: 0.5rem;
+        font-size: 0.85rem;
+        color: var(--gray-500);
+    }
+    
+    .char-counter.warning {
+        color: var(--warning);
+    }
+    
+    .char-counter.danger {
+        color: var(--danger);
+    }
+    
+    .char-counter i {
+        margin-right: 0.3rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .room-body {
+            padding: 20px;
+        }
+
+        .form-progress {
+            display: none;
+        }
+
+        .preview-card {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .btn-group {
+            flex-direction: column;
+        }
+
+        .amenities-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .fab-add {
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            font-size: 1.25rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="room-wrapper">
+    <div class="room-card">
+        <!-- Header with Icon -->
+        <div class="room-header">
+            <i class="fas {% if room %}fa-edit{% else %}fa-plus-circle{% endif %}"></i>
+            <h2>{% if room %}Edit Room{% else %}Add New Room{% endif %}</h2>
+            <p>{% if room %}Update room information and settings{% else %}Create a new room in the hotel inventory{% endif %}</p>
+        </div>
+
+        <div class="room-body">
+            <!-- Progress Steps -->
+            
+
+            <!-- Room Preview (if editing) -->
+            {% if room %}
+            <div class="room-preview">
+                <div class="preview-title">
+                    <i class="fas fa-eye"></i>
+                    <span>Current Room Preview</span>
+                </div>
+                <div class="preview-card">
+                    <div class="preview-image" style="background-image: url('{% if room.image %}{{ room.image.url }}{% else %}https://via.placeholder.com/100x100?text=No+Image{% endif %}')"></div>
+                    <div class="preview-details">
+                        <div class="preview-number">Room {{ room.room_number }}</div>
+                        <div class="preview-type">
+                            <i class="fas fa-tag"></i> {{ room.get_room_type_display }}
+                            <span class="help-tooltip">
+                                <i class="fas fa-question-circle"></i>
+                                <span class="tooltip-text">Current room type</span>
+                            </span>
+                        </div>
+                        <div class="preview-price">{{ room.price_per_night }} <small>TZS / night</small></div>
+                    </div>
+                    <div>
+                        <span class="badge badge-{% if room.is_available %}success{% else %}danger{% endif %}">
+                            <i class="fas fa-{% if room.is_available %}check-circle{% else %}times-circle{% endif %}"></i>
+                            {% if room.is_available %}Available{% else %}Unavailable{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Main Form -->
+            <form method="post" enctype="multipart/form-data" id="roomForm">
+                {% csrf_token %}
+
+                <!-- BASIC INFO SECTION -->
+                <div class="form-section" id="section1">
+                    <div class="section-title">
+                        
+                        Basic Information
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">
+                                
+                                Room Number <span class="required">*</span>
+                                <span class="help-tooltip">
+                                    
+                                    <span class="tooltip-text">Unique room identifier</span>
+                                </span>
+                            </label>
+                            {{ form.room_number }}
+                            {% if form.room_number.errors %}
+                                <div class="error-text">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.room_number.errors.0 }}
+                                </div>
+                            {% endif %}
+                           
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                
+                                Room Type <span class="required">*</span>
+                            </label>
+                            {{ form.room_type }}
+                            {% if form.room_type.errors %}
+                                <div class="error-text">
+                                   
+                                    {{ form.room_type.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Form Group with Quill Editor -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            
+                            Description <span class="required">*</span>
+                        </label>
+                        
+                        <!-- Hidden input to store the HTML content -->
+                        <input type="hidden" name="{{ form.description.name }}" id="descriptionInput" value="{{ form.description.value|default:'' }}">
+                        
+                        <!-- Quill Editor Container -->
+                        <div id="editor-container" class="quill-editor"></div>
+                        
+                        {% if form.description.errors %}
+                            <div class="error-text">
+                                <i class="fas fa-exclamation-circle"></i>
+                                {{ form.description.errors.0 }}
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Character Counter -->
+                        <div class="char-counter" id="charCounter">
+                            <i class="fas fa-text-height"></i>
+                            <span id="charCount">0</span>/500 characters
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DETAILS SECTION -->
+                <div class="form-section" id="section2">
+                    <div class="section-title">
+                       
+                        Room Details
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Price per Night (TZS) <span class="required">*</span>
+                            </label>
+                            <div class="price-input-group">
+                                
+                                {{ form.price_per_night }}
+                            </div>
+                            {% if form.price_per_night.errors %}
+                                <div class="error-text">
+                                    {{ form.price_per_night.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Capacity <span class="required">*</span>
+                            </label>
+                            {{ form.capacity }}
+                            {% if form.capacity.errors %}
+                                <div class="error-text">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.capacity.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- AMENITIES SECTION -->
+                    <div class="amenities-section">
+                        <label class="form-label">
+                            Amenities
+                        </label>
+                        <div class="amenities-grid" id="amenitiesGrid">
+                            <label class="amenity-item" data-value="wifi">
+                                <input type="checkbox" name="amenities" value="wifi" {% if 'wifi' in selected_amenities %}checked{% endif %}>
+                                <i class="fas fa-wifi"></i>
+                                <span>Free WiFi</span>
+                            </label>
+                            <label class="amenity-item" data-value="tv">
+                                <input type="checkbox" name="amenities" value="tv" {% if 'tv' in selected_amenities %}checked{% endif %}>
+                                <i class="fas fa-tv"></i>
+                                <span>Smart TV</span>
+                            </label>
+                            <label class="amenity-item" data-value="ac">
+                                <input type="checkbox" name="amenities" value="ac" {% if 'ac' in selected_amenities %}checked{% endif %}>
+                                <i class="fas fa-wind"></i>
+                                <span>Air Conditioning</span>
+                            </label>
+                            <label class="amenity-item" data-value="minibar">
+                                <input type="checkbox" name="amenities" value="minibar" {% if 'minibar' in selected_amenities %}checked{% endif %}>
+                                <i class="fas fa-glass-cheers"></i>
+                                <span>Mini Bar</span>
+                            </label>
+                            <label class="amenity-item" data-value="safe">
+                                <input type="checkbox" name="amenities" value="safe" {% if 'safe' in selected_amenities %}checked{% endif %}>
+                                <i class="fas fa-lock"></i>
+                                <span>Safe Deposit</span>
+                            </label>
+                            <label class="amenity-item" data-value="coffee">
+                                <input type="checkbox" name="amenities" value="coffee" {% if 'coffee' in selected_amenities %}checked{% endif %}>
+                                <i class="fas fa-coffee"></i>
+                                <span>Coffee Maker</span>
+                            </label>
+                            <label class="amenity-item" data-value="hair_dryer">
+                                <input type="checkbox" name="amenities" value="hair_dryer" {% if 'hair_dryer' in selected_amenities %}checked{% endif %}>
+                                <i class="fas fa-cut"></i>
+                                <span>Hair Dryer</span>
+                            </label>
+                            <label class="amenity-item" data-value="iron">
+                                <input type="checkbox" name="amenities" value="iron" {% if 'iron' in selected_amenities %}checked{% endif %}>
+                                <i class="fas fa-iron"></i>
+                                <span>Iron & Board</span>
+                            </label>
+                            <label class="amenity-item" data-value="balcony">
+                                <input type="checkbox" name="amenities" value="balcony" {% if 'balcony' in selected_amenities %}checked{% endif %}>
+                                <i class="fas fa-tree"></i>
+                                <span>Balcony</span>
+                            </label>
+                            <label class="amenity-item" data-value="ocean_view">
+                                <input type="checkbox" name="amenities" value="ocean_view" {% if 'ocean_view' in selected_amenities %}checked{% endif %}>
+                                <i class="fas fa-water"></i>
+                                <span>Ocean View</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IMAGE SECTION -->
+                <div class="form-section" id="section3">
+                    <div class="section-title">
+                        
+                        Room Image
+                    </div>
+
+                    <div class="image-upload-area" id="imageUploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <div class="upload-text">Click or drag image to upload</div>
+                        
+                        {{ form.image }}
+                    </div>
+
+                    <div class="image-preview-container" id="imagePreview">
+                        {% if room and room.image %}
+                        <div class="image-preview-item">
+                            <img src="{{ room.image.url }}" alt="Room {{ room.room_number }}">
+                            <div class="image-preview-overlay">
+                                <button type="button" class="preview-btn" onclick="rotateImage(this)" title="Rotate">
+                                    <i class="fas fa-undo"></i>
+                                </button>
+                                <button type="button" class="preview-btn delete" onclick="removeImage(this)" title="Remove">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if form.image.errors %}
+                        <div class="error-text">
+                            <i class="fas fa-exclamation-circle"></i>
+                            {{ form.image.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- SETTINGS SECTION -->
+                <div class="form-section" id="section4">
+                    <div class="section-title">
+                        
+                        Overview
+                    </div>
+
+                    <div class="toggle-wrapper">
+                        <label class="toggle-switch">
+                            {{ form.is_available }}
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span class="toggle-label" id="availabilityLabel">
+                            <i class="fas fa-{% if form.is_available.value %}check-circle{% else %}times-circle{% endif %}" 
+                               style="color: {% if form.is_available.value %}#10b981{% else %}#dc2626{% endif %};"></i>
+                            {% if form.is_available.value %}Room is available for booking{% else %}Room is not available{% endif %}
+                        </span>
+                    </div>
+
+                    <!-- Room Summary -->
+                    <div style="background: var(--gray-50); border-radius: var(--radius); padding: 20px; margin-top: 20px;">
+                        <h4 style="display: flex; align-items: center; gap: 8px; margin-bottom: 15px; color: var(--primary);">
+                            
+                            Room Summary
+                        </h4>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                            <div>
+                                <div style="color: var(--gray-500); font-size: 0.85rem;">Room Number</div>
+                                <div style="font-weight: 700; font-size: 1.2rem; color: var(--primary);" id="summaryRoomNumber">
+                                    {{ room.room_number|default:'Not set' }}
+                                </div>
+                            </div>
+                            <div>
+                                <div style="color: var(--gray-500); font-size: 0.85rem;">Room Type</div>
+                                <div style="font-weight: 600;" id="summaryRoomType">
+                                    {{ room.get_room_type_display|default:'Not set' }}
+                                </div>
+                            </div>
+                            <div>
+                                <div style="color: var(--gray-500); font-size: 0.85rem;">Price</div>
+                                <div style="font-weight: 700; color: var(--success);" id="summaryPrice">
+                                    {{ room.price_per_night|default:'0' }} TZS
+                                </div>
+                            </div>
+                            <div>
+                                <div style="color: var(--gray-500); font-size: 0.85rem;">Capacity</div>
+                                <div style="font-weight: 600;" id="summaryCapacity">
+                                    {{ room.capacity|default:'0' }} guests
+                                </div>
+                            </div>
+                            <div style="grid-column: span 2;">
+                                <div style="color: var(--gray-500); font-size: 0.85rem;">Amenities</div>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 5px;" id="summaryAmenities">
+                                    <!-- Amenities will be listed here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ACTION BUTTONS -->
+                <div class="btn-group">
+                    <button type="submit" class="btn-primary" id="submitBtn">
+                        <i class="fas fa-save"></i>
+                        <span>{% if room %}Update Room{% else %}Create Room{% endif %}</span>
+                    </button>
+
+                    <a href="{% url 'rooms:room_list' %}" class="btn-secondary">
+                        <i class="fas fa-times"></i>
+                        <span>Cancel</span>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Floating Action Button -->
+{% if not room %}
+<button class="fab-add" onclick="scrollToTop()" title="Back to top">
+    <i class="fas fa-arrow-up"></i>
+</button>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize Quill
+        const quill = new Quill('#editor-container', {
+            theme: 'snow',
+            placeholder: 'Write your description here...',
+            modules: {
+                toolbar: [
+                    ['bold', 'italic', 'underline', 'strike'],
+                    ['blockquote', 'code-block'],
+                    [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                    [{ 'indent': '-1'}, { 'indent': '+1' }],
+                    [{ 'size': ['small', false, 'large', 'huge'] }],
+                    [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+                    [{ 'color': [] }, { 'background': [] }],
+                    [{ 'align': [] }],
+                    ['clean'],
+                    ['link', 'image']
+                ]
+            }
+        });
+
+        // Set initial content if exists
+        const initialContent = document.getElementById('descriptionInput').value;
+        if (initialContent) {
+            quill.root.innerHTML = initialContent;
+        }
+
+        // Update hidden input when content changes
+        quill.on('text-change', function() {
+            const content = quill.root.innerHTML;
+            document.getElementById('descriptionInput').value = content;
+            
+            // Update character count (stripping HTML tags for accurate count)
+            const text = quill.getText();
+            const charCount = text.length - 1; // Subtract 1 for the newline at the end
+            document.getElementById('charCount').textContent = charCount;
+            
+            // Add warning classes
+            const counter = document.getElementById('charCounter');
+            if (charCount > 450) {
+                counter.classList.add('warning');
+                counter.classList.remove('danger');
+            } else if (charCount > 500) {
+                counter.classList.add('danger');
+                // Trim content if over limit
+                if (charCount > 500) {
+                    quill.deleteText(500, charCount);
+                }
+            } else {
+                counter.classList.remove('warning', 'danger');
+            }
+        });
+
+        // Form validation
+        document.getElementById('roomForm').addEventListener('submit', function(e) {
+            const text = quill.getText().trim();
+            if (text.length === 0) {
+                e.preventDefault();
+                alert('Description is required');
+                quill.focus();
+            }
+        });
+
+        // Character counter for description (if still using textarea, but we're using Quill now)
+        // This part can be removed since we're using Quill
+        
+        // Amenities selection styling
+        document.querySelectorAll('.amenity-item').forEach(item => {
+            const checkbox = item.querySelector('input[type="checkbox"]');
+            
+            // Initial state
+            if (checkbox.checked) {
+                item.classList.add('selected');
+            }
+            
+            checkbox.addEventListener('change', function() {
+                if (this.checked) {
+                    item.classList.add('selected');
+                } else {
+                    item.classList.remove('selected');
+                }
+                updateAmenitiesSummary();
+            });
+        });
+
+        // Update amenities summary
+        function updateAmenitiesSummary() {
+            const selectedAmenities = [];
+            document.querySelectorAll('.amenity-item input:checked').forEach(cb => {
+                const label = cb.closest('.amenity-item').querySelector('span').textContent;
+                selectedAmenities.push(label);
+            });
+            
+            const summary = document.getElementById('summaryAmenities');
+            if (summary) {
+                if (selectedAmenities.length > 0) {
+                    summary.innerHTML = selectedAmenities.map(a => 
+                        `<span style="background: var(--primary-soft); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; color: var(--primary);">
+                            <i class="fas fa-check-circle" style="font-size: 0.7rem;"></i> ${a}
+                        </span>`
+                    ).join('');
+                } else {
+                    summary.innerHTML = '<span style="color: var(--gray-400);">No amenities selected</span>';
+                }
+            }
+        }
+
+        // Image upload preview
+        const imageInput = document.getElementById('{{ form.image.id_for_label }}');
+        if (imageInput) {
+            imageInput.addEventListener('change', function(e) {
+                const preview = document.getElementById('imagePreview');
+                preview.innerHTML = '';
+                
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const item = document.createElement('div');
+                        item.className = 'image-preview-item';
+                        item.innerHTML = `
+                            <img src="${e.target.result}" alt="Room preview">
+                            <div class="image-preview-overlay">
+                                <button type="button" class="preview-btn" onclick="rotateImage(this)">
+                                    <i class="fas fa-undo"></i>
+                                </button>
+                                <button type="button" class="preview-btn delete" onclick="removeImage(this)">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        `;
+                        preview.appendChild(item);
+                    }
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+        }
+
+        // Remove image function
+        window.removeImage = function(btn) {
+            const item = btn.closest('.image-preview-item');
+            item.style.animation = 'fadeOut 0.3s ease';
+            setTimeout(() => item.remove(), 300);
+            
+            // Clear file input
+            document.getElementById('{{ form.image.id_for_label }}').value = '';
+        };
+
+        // Rotate image function
+        window.rotateImage = function(btn) {
+            const img = btn.closest('.image-preview-item').querySelector('img');
+            const currentRotation = img.dataset.rotation || 0;
+            const newRotation = (parseInt(currentRotation) + 90) % 360;
+            img.style.transform = `rotate(${newRotation}deg) scale(${newRotation % 180 === 0 ? 1 : 1.1})`;
+            img.dataset.rotation = newRotation;
+        };
+
+        // Update availability label
+        const availabilityCheckbox = document.getElementById('{{ form.is_available.id_for_label }}');
+        if (availabilityCheckbox) {
+            availabilityCheckbox.addEventListener('change', function() {
+                const label = document.getElementById('availabilityLabel');
+                if (this.checked) {
+                    label.innerHTML = '<i class="fas fa-check-circle" style="color: #10b981;"></i> Room is available for booking';
+                } else {
+                    label.innerHTML = '<i class="fas fa-times-circle" style="color: #dc2626;"></i> Room is not available';
+                }
+            });
+        }
+
+        // Live summary updates
+        const roomNumberInput = document.getElementById('{{ form.room_number.id_for_label }}');
+        if (roomNumberInput) {
+            roomNumberInput.addEventListener('input', function() {
+                document.getElementById('summaryRoomNumber').textContent = this.value || 'Not set';
+                highlightUpdate('summaryRoomNumber');
+            });
+        }
+
+        const roomTypeSelect = document.getElementById('{{ form.room_type.id_for_label }}');
+        if (roomTypeSelect) {
+            roomTypeSelect.addEventListener('change', function() {
+                const type = this.options[this.selectedIndex].text;
+                document.getElementById('summaryRoomType').textContent = type || 'Not set';
+                highlightUpdate('summaryRoomType');
+            });
+        }
+
+        const priceInput = document.getElementById('{{ form.price_per_night.id_for_label }}');
+        if (priceInput) {
+            priceInput.addEventListener('input', function() {
+                document.getElementById('summaryPrice').textContent = (this.value || '0') + ' TZS';
+                highlightUpdate('summaryPrice');
+            });
+        }
+
+        const capacityInput = document.getElementById('{{ form.capacity.id_for_label }}');
+        if (capacityInput) {
+            capacityInput.addEventListener('input', function() {
+                document.getElementById('summaryCapacity').textContent = (this.value || '0') + ' guests';
+                highlightUpdate('summaryCapacity');
+            });
+        }
+
+        function highlightUpdate(elementId) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.style.transition = 'all 0.3s';
+                element.style.backgroundColor = 'var(--primary-soft)';
+                element.style.transform = 'scale(1.05)';
+                element.style.padding = '4px 8px';
+                element.style.borderRadius = '4px';
+                
+                setTimeout(() => {
+                    element.style.backgroundColor = 'transparent';
+                    element.style.transform = 'scale(1)';
+                    element.style.padding = '0';
+                }, 300);
+            }
+        }
+
+        // Form validation
+        document.getElementById('roomForm').addEventListener('submit', function(e) {
+            const roomNumber = document.getElementById('{{ form.room_number.id_for_label }}').value;
+            const price = document.getElementById('{{ form.price_per_night.id_for_label }}').value;
+            const capacity = document.getElementById('{{ form.capacity.id_for_label }}').value;
+            
+            let isValid = true;
+            
+            if (!roomNumber) {
+                highlightError('{{ form.room_number.id_for_label }}', 'Room number is required');
+                isValid = false;
+            }
+            
+            if (!price || price <= 0) {
+                highlightError('{{ form.price_per_night.id_for_label }}', 'Valid price is required');
+                isValid = false;
+            }
+            
+            if (!capacity || capacity <= 0) {
+                highlightError('{{ form.capacity.id_for_label }}', 'Valid capacity is required');
+                isValid = false;
+            }
+            
+            // Description validation is handled by Quill
+            
+            if (!isValid) {
+                e.preventDefault();
+                return false;
+            }
+            
+            // Loading state
+            const btn = document.getElementById('submitBtn');
+            btn.classList.add('loading');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Saving...</span>';
+        });
+
+        function highlightError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            if (field) {
+                field.classList.add('is-invalid');
+                
+                // Remove existing error message
+                const existingError = field.parentElement.querySelector('.error-text');
+                if (existingError && !existingError.querySelector('i')) {
+                    existingError.remove();
+                }
+                
+                // Add new error message if not exists
+                if (!field.parentElement.querySelector('.error-text:not(.form-text)')) {
+                    const error = document.createElement('div');
+                    error.className = 'error-text';
+                    error.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+                    field.parentElement.appendChild(error);
+                }
+                
+                // Shake animation
+                field.style.animation = 'shake 0.5s ease';
+                setTimeout(() => field.style.animation = '', 500);
+                
+                // Remove error on input
+                field.addEventListener('input', function() {
+                    this.classList.remove('is-invalid');
+                    const errorMsg = this.parentElement.querySelector('.error-text:not(.form-text)');
+                    if (errorMsg) errorMsg.remove();
+                }, { once: true });
+            }
+        }
+
+        // Progress tracking
+        function updateProgress() {
+            const sections = ['section1', 'section2', 'section3', 'section4'];
+            let completedCount = 0;
+            
+            sections.forEach((sectionId, index) => {
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    const inputs = section.querySelectorAll('input[required], select[required]');
+                    let sectionComplete = true;
+                    
+                    inputs.forEach(input => {
+                        if (!input.value) {
+                            sectionComplete = false;
+                        }
+                    });
+                    
+                    // Special handling for Quill description
+                    if (sectionId === 'section1') {
+                        const text = quill.getText().trim();
+                        if (text.length === 0) {
+                            sectionComplete = false;
+                        }
+                    }
+                    
+                    const step = document.getElementById(`step${index + 1}`);
+                    if (step) {
+                        if (sectionComplete) {
+                            step.classList.add('completed');
+                            completedCount++;
+                        } else {
+                            step.classList.remove('completed');
+                        }
+                    }
+                }
+            });
+            
+            // Update active section based on scroll
+            const scrollPosition = window.scrollY + 150;
+            sections.forEach((sectionId, index) => {
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    const rect = section.getBoundingClientRect();
+                    const absoluteTop = rect.top + window.scrollY;
+                    
+                    if (scrollPosition >= absoluteTop && scrollPosition < absoluteTop + rect.height) {
+                        document.querySelectorAll('.progress-step').forEach(step => step.classList.remove('active'));
+                        document.getElementById(`step${index + 1}`)?.classList.add('active');
+                    }
+                }
+            });
+        }
+
+        window.addEventListener('scroll', updateProgress);
+        document.querySelectorAll('input, select').forEach(input => {
+            input.addEventListener('change', updateProgress);
+            input.addEventListener('input', updateProgress);
+        });
+        
+        // Update progress when Quill content changes
+        quill.on('text-change', updateProgress);
+
+        // Initial progress update
+        setTimeout(updateProgress, 100);
+        setTimeout(updateAmenitiesSummary, 100);
+
+        // Scroll to top function
+        window.scrollToTop = function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // Drag and drop enhancement
+        const uploadArea = document.getElementById('imageUploadArea');
+        
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, () => {
+                uploadArea.style.borderColor = 'var(--primary)';
+                uploadArea.style.background = 'linear-gradient(135deg, rgba(15,118,110,0.05), white)';
+                uploadArea.style.transform = 'scale(1.02)';
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, () => {
+                uploadArea.style.borderColor = 'var(--gray-300)';
+                uploadArea.style.background = 'linear-gradient(135deg, var(--gray-50), white)';
+                uploadArea.style.transform = 'scale(1)';
+            });
+        });
+
+        uploadArea.addEventListener('drop', function(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            const input = this.querySelector('input[type="file"]');
+            
+            if (input) {
+                input.files = files;
+                const event = new Event('change', { bubbles: true });
+                input.dispatchEvent(event);
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + S to save
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                document.getElementById('submitBtn').click();
+            }
+            
+            // Esc to cancel
+            if (e.key === 'Escape') {
+                window.location.href = "{% url 'rooms:room_list' %}";
+            }
+        });
+
+        // Toast notification function
+        window.showToast = function(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}" 
+                   style="color: ${type === 'success' ? '#10b981' : '#dc2626'};"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOutRight 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        };
+
+        // Show success message if coming from redirect
+        {% if messages %}
+            {% for message in messages %}
+                {% if message.tags == 'success' %}
+                    window.addEventListener('load', function() {
+                        showToast('{{ message }}', 'success');
+                    });
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    });
+</script>
+{% endblock %}

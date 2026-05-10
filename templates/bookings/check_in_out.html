@@ -1,0 +1,577 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if action == 'check_in' %}Check In{% else %}Check Out{% endif %} - Booking #{{ booking.booking_reference }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #0f766e;
+        --primary-light: #14b8a6;
+        --success: #10b981;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+        --gray-50: #f9fafb;
+        --gray-100: #f3f4f6;
+        --gray-200: #e5e7eb;
+        --gray-300: #d1d5db;
+        --gray-600: #4b5563;
+        --gray-700: #374151;
+        --gray-800: #1f2937;
+        --shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+        --radius: 0.5rem;
+        --radius-lg: 1rem;
+        --radius-xl: 1.5rem;
+    }
+
+    .checkin-container {
+        max-width: 600px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .checkin-header {
+        background: linear-gradient(135deg, 
+            {% if action == 'check_in' %}#0f766e, #14b8a6{% else %}#f59e0b, #fbbf24{% endif %});
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        padding: 2rem;
+        color: white;
+        text-align: center;
+    }
+
+    .checkin-header i {
+        font-size: 3rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .checkin-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .checkin-card {
+        background: white;
+        border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+        padding: 2rem;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .guest-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: var(--gray-50);
+        border-radius: var(--radius);
+        margin-bottom: 1.5rem;
+    }
+
+    .guest-avatar {
+        width: 60px;
+        height: 60px;
+        background: var(--primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+
+    .guest-details h3 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .guest-details p {
+        color: var(--gray-600);
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+        background: var(--warning);
+        color: white;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        background: var(--gray-50);
+        border-radius: var(--radius);
+    }
+
+    .info-item {
+        text-align: center;
+    }
+
+    .info-label {
+        font-size: 0.8rem;
+        color: var(--gray-600);
+        margin-bottom: 0.25rem;
+    }
+
+    .info-value {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--gray-800);
+    }
+
+    .payment-summary {
+        background: white;
+        border: 2px solid var(--gray-200);
+        border-radius: var(--radius);
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .payment-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px dashed var(--gray-300);
+    }
+
+    .payment-row.total {
+        font-weight: 700;
+        border-bottom: none;
+        padding-top: 1rem;
+    }
+
+    .payment-row.warning {
+        color: var(--danger);
+        font-weight: 600;
+    }
+
+    .payment-status {
+        display: inline-block;
+        padding: 0.25rem 1rem;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .payment-status.paid {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .payment-status.unpaid {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .payment-status.partial {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 500;
+        color: var(--gray-700);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid var(--gray-200);
+        border-radius: var(--radius);
+        font-size: 1rem;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+    }
+
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem;
+        background: var(--gray-50);
+        border-radius: var(--radius);
+        margin-bottom: 0.5rem;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn {
+        flex: 1;
+        padding: 1rem;
+        border: none;
+        border-radius: var(--radius);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-align: center;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+    }
+
+    .btn-warning {
+        background: var(--warning);
+        color: white;
+    }
+
+    .btn-danger {
+        background: var(--danger);
+        color: white;
+    }
+
+    .btn-secondary {
+        background: var(--gray-200);
+        color: var(--gray-700);
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* Modal */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-container {
+        background: white;
+        border-radius: var(--radius-lg);
+        width: 90%;
+        max-width: 400px;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .modal-icon {
+        font-size: 3rem;
+        color: var(--warning);
+        margin-bottom: 1rem;
+    }
+
+    .modal-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .modal-message {
+        color: var(--gray-600);
+        margin-bottom: 2rem;
+    }
+
+    .modal-buttons {
+        display: flex;
+        gap: 1rem;
+    }
+
+    @media (max-width: 640px) {
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="checkin-container">
+    <!-- Header -->
+    <div class="checkin-header">
+        <i class="fas {% if action == 'check_in' %}fa-sign-in-alt{% else %}fa-sign-out-alt{% endif %}"></i>
+        <h1>{% if action == 'check_in' %}Check In{% else %}Check Out{% endif %}</h1>
+        <p>Booking #{{ booking.booking_reference }}</p>
+    </div>
+
+    <!-- Main Card -->
+    <div class="checkin-card">
+        <!-- Guest Info -->
+        <div class="guest-info">
+            <div class="guest-avatar">
+                {{ booking.guest.username|first|upper }}
+            </div>
+            <div class="guest-details">
+                <h3>{{ booking.guest.get_full_name|default:booking.guest.username }}</h3>
+                <p><i class="fas fa-envelope"></i> {{ booking.guest.email }}</p>
+                {% if booking.guest.profile.phone_number %}
+                <p><i class="fas fa-phone"></i> {{ booking.guest.profile.phone_number }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Current Status -->
+        <div style="text-align: center;">
+            <span class="status-badge">
+                <i class="fas {% if booking.status == 'checked_in' %}fa-door-open{% else %}fa-clock{% endif %}"></i>
+                Current: {{ booking.get_status_display }}
+            </span>
+        </div>
+
+        <!-- Booking Info Grid -->
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">Room</div>
+                <div class="info-value">{{ booking.room.room_number }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Type</div>
+                <div class="info-value">{{ booking.room.get_room_type_display }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Check In</div>
+                <div class="info-value">{{ booking.check_in|date:"M d, Y" }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Check Out</div>
+                <div class="info-value">{{ booking.check_out|date:"M d, Y" }}</div>
+            </div>
+        </div>
+
+    <!-- Payment Summary -->
+
+
+        {% if action == 'check_in' %}
+        <!-- SIMPLE CHECK-IN FORM -->
+        <form method="post" id="checkinForm">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="check_in">
+            
+            <!-- Simple Checklist -->
+            <div style="margin-bottom: 1.5rem;">
+                <h4 style="margin-bottom: 1rem;">Verification Checklist</h4>
+                
+                <div class="checkbox-item">
+                    <input type="checkbox" id="id_verified" class="checklist-item" required>
+                    <label for="id_verified">ID verified and matches booking</label>
+                </div>
+                
+                <div class="checkbox-item">
+                    <input type="checkbox" id="payment_confirmed" class="checklist-item" required>
+                    <label for="payment_confirmed">Payment confirmed</label>
+                </div>
+                
+                <div class="checkbox-item">
+                    <input type="checkbox" id="keys_ready" class="checklist-item" required>
+                    <label for="keys_ready">Room keys ready</label>
+                </div>
+            </div>
+            
+            <!-- Notes -->
+            <div class="form-group">
+                <label>Notes (Optional)</label>
+                <textarea class="form-control" name="notes" rows="2" placeholder="Any special notes..."></textarea>
+            </div>
+            
+        {% else %}
+        <!-- SIMPLE CHECK-OUT FORM -->
+        <form method="post" id="checkoutForm">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="check_out">
+            
+            <!-- Simple Checklist -->
+            <div style="margin-bottom: 1.5rem;">
+                <h4 style="margin-bottom: 1rem;">Check-out Checklist</h4>
+                
+                <div class="checkbox-item">
+                    <input type="checkbox" id="keys_returned" class="checklist-item" required>
+                    <label for="keys_returned">Keys returned</label>
+                </div>
+                
+               
+            </div>
+            
+           
+            
+           
+            
+            <!-- Hidden field to track if user confirmed unpaid checkout -->
+            <input type="hidden" name="confirmed_unpaid" id="confirmedUnpaid" value="false">
+        {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button type="submit" class="btn {% if action == 'check_in' %}btn-primary{% else %}btn-warning{% endif %}" id="actionButton">
+                    <i class="fas {% if action == 'check_in' %}fa-sign-in-alt{% else %}fa-sign-out-alt{% endif %}"></i>
+                    {% if action == 'check_in' %}Complete Check-In{% else %}Complete Check-Out{% endif %}
+                </button>
+                <a href="{% url 'bookings:booking_detail' booking.id %}" class="btn btn-secondary">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Warning Modal for Unpaid Checkout -->
+<div class="modal-overlay" id="unpaidModal">
+    <div class="modal-container">
+        <div class="modal-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="modal-title">Unpaid Balance Warning</div>
+        <div class="modal-message">
+            This guest has an unpaid balance of <strong>{{ balance|floatformat:0 }} TZS</strong>.
+            Are you sure you want to check them out without full payment?
+        </div>
+        <div class="modal-buttons">
+            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-danger" onclick="confirmUnpaidCheckout()">Check Out Anyway</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Check if balance is due (for checkout)
+    const balance = {{ balance|floatformat:0 }};
+    const action = '{{ action }}';
+    
+    // Form submission handler
+    document.getElementById('checkoutForm')?.addEventListener('submit', function(e) {
+        // Check if all required checkboxes are checked
+        const checkboxes = document.querySelectorAll('.checklist-item');
+        let allChecked = true;
+        
+        checkboxes.forEach(cb => {
+            if (cb.required && !cb.checked) {
+                allChecked = false;
+            }
+        });
+        
+        if (!allChecked) {
+            e.preventDefault();
+            alert('Please complete all checklist items');
+            return;
+        }
+        
+        // For checkout, check if there's unpaid balance
+        if (action === 'check_out' && balance > 0) {
+            const confirmed = document.getElementById('confirmedUnpaid').value;
+            
+            // If not already confirmed, show modal
+            if (confirmed === 'false') {
+                e.preventDefault();
+                openModal();
+                return;
+            }
+        }
+        
+        // If all good, show loading
+        const btn = document.getElementById('actionButton');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        btn.disabled = true;
+    });
+
+    // Check-in form handler
+    document.getElementById('checkinForm')?.addEventListener('submit', function(e) {
+        const checkboxes = document.querySelectorAll('.checklist-item');
+        let allChecked = true;
+        
+        checkboxes.forEach(cb => {
+            if (cb.required && !cb.checked) {
+                allChecked = false;
+            }
+        });
+        
+        if (!allChecked) {
+            e.preventDefault();
+            alert('Please complete all checklist items');
+            return;
+        }
+        
+        const btn = document.getElementById('actionButton');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        btn.disabled = true;
+    });
+
+    // Modal functions
+    function openModal() {
+        document.getElementById('unpaidModal').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('unpaidModal').classList.remove('active');
+    }
+
+    function confirmUnpaidCheckout() {
+        // Set the confirmed flag
+        document.getElementById('confirmedUnpaid').value = 'true';
+        closeModal();
+        
+        // Submit the form
+        document.getElementById('checkoutForm').submit();
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('unpaidModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeModal();
+        }
+    });
+
+    // Close with Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeModal();
+        }
+    });
+</script>
+{% endblock %}

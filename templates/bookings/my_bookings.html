@@ -1,0 +1,458 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block extra_css %}
+<style>
+    .bookings-header {
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        border-radius: var(--radius-xl);
+        padding: 2rem;
+        margin-bottom: 2rem;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .bookings-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .bookings-header p {
+        opacity: 0.95;
+    }
+
+    .filter-section {
+        background: white;
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow);
+    }
+
+    .filter-tabs {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+    }
+
+    .filter-tab {
+        padding: 0.5rem 1.5rem;
+        border: 2px solid var(--gray-200);
+        border-radius: var(--radius-full);
+        background: white;
+        color: var(--gray-600);
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .filter-tab:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    .filter-tab.active {
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        border-color: transparent;
+        color: white;
+    }
+
+    .search-box {
+        position: relative;
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray-400);
+    }
+
+    .search-box input {
+        padding-left: 2.5rem;
+    }
+
+    .bookings-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .booking-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: all 0.3s;
+        position: relative;
+        animation: fadeInUp 0.5s;
+    }
+
+    .booking-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-xl);
+    }
+
+    .booking-card-header {
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        padding: 1.5rem;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .booking-card-header::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+
+    .booking-reference {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .booking-date {
+        font-size: 0.875rem;
+        opacity: 0.9;
+        position: relative;
+        z-index: 1;
+    }
+
+    .booking-status {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        padding: 0.25rem 1rem;
+        border-radius: var(--radius-full);
+        background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(10px);
+        font-size: 0.75rem;
+        font-weight: 600;
+        z-index: 1;
+    }
+
+    .booking-card-body {
+        padding: 1.5rem;
+    }
+
+    .booking-info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--gray-200);
+    }
+
+    .booking-info-row:last-child {
+        border-bottom: none;
+    }
+
+    .booking-info-label {
+        color: var(--gray-600);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .booking-info-label i {
+        color: var(--primary);
+        width: 20px;
+    }
+
+    .booking-info-value {
+        font-weight: 600;
+        color: var(--gray-800);
+    }
+
+    .room-details {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: var(--gray-50);
+        border-radius: var(--radius);
+        margin: 1rem 0;
+    }
+
+    .room-image {
+        width: 60px;
+        height: 60px;
+        border-radius: var(--radius);
+        background-size: cover;
+        background-position: center;
+    }
+
+    .room-info h4 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 0.25rem;
+    }
+
+    .room-info p {
+        font-size: 0.875rem;
+        color: var(--gray-600);
+    }
+
+    .booking-price {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary);
+        text-align: right;
+        margin-top: 1rem;
+    }
+
+    .booking-card-footer {
+        display: flex;
+        gap: 0.5rem;
+        padding: 1rem 1.5rem;
+        background: var(--gray-50);
+        border-top: 1px solid var(--gray-200);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: var(--gray-400);
+        margin-bottom: 1rem;
+    }
+
+    .empty-state h3 {
+        font-size: 1.5rem;
+        color: var(--gray-700);
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        color: var(--gray-500);
+        margin-bottom: 2rem;
+    }
+
+    @media (max-width: 768px) {
+        .bookings-header {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .bookings-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="bookings-header">
+    <div>
+        <h1><i class="fas fa-suitcase"></i> My Bookings</h1>
+        <p>Manage and track all your hotel reservations</p>
+    </div>
+    <a href="{% url 'rooms:room_list' %}" class="btn btn-accent btn-lg">
+        <i class="fas fa-plus-circle"></i> Book New Room
+    </a>
+</div>
+
+<!-- Filter Section -->
+<div class="filter-section">
+    <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterBookings('all')">All Bookings</button>
+        <button class="filter-tab" onclick="filterBookings('pending')">Pending</button>
+        <button class="filter-tab" onclick="filterBookings('confirmed')">Confirmed</button>
+        <button class="filter-tab" onclick="filterBookings('checked_in')">Checked In</button>
+        <button class="filter-tab" onclick="filterBookings('checked_out')">Checked Out</button>
+        <button class="filter-tab" onclick="filterBookings('cancelled')">Cancelled</button>
+    </div>
+    
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" class="form-control" id="searchInput" placeholder="Search by reference or room number...">
+    </div>
+</div>
+
+<!-- Bookings Grid -->
+{% if bookings %}
+<div class="bookings-grid" id="bookingsGrid">
+    {% for booking in bookings %}
+    <div class="booking-card" data-status="{{ booking.status }}" data-search="{{ booking.booking_reference }} {{ booking.room.room_number }}">
+        <div class="booking-card-header">
+            <div class="booking-reference">#{{ booking.booking_reference }}</div>
+            <div class="booking-date">Booked on {{ booking.booking_date|date:"M d, Y" }}</div>
+            <div class="booking-status">
+                <i class="fas 
+                    {% if booking.status == 'confirmed' %}fa-check-circle
+                    {% elif booking.status == 'pending' %}fa-clock
+                    {% elif booking.status == 'cancelled' %}fa-times-circle
+                    {% elif booking.status == 'checked_in' %}fa-door-open
+                    {% else %}fa-check-double{% endif %}">
+                </i>
+                {{ booking.get_status_display }}
+            </div>
+        </div>
+        
+        <div class="booking-card-body">
+            <div class="room-details">
+                {% if booking.room.image %}
+                <div class="room-image" style="background-image: url('{{ booking.room.image.url }}')"></div>
+                {% else %}
+                <div class="room-image" style="background-image: url('https://via.placeholder.com/60x60?text=No+Image')"></div>
+                {% endif %}
+                <div class="room-info">
+                    <h4>Room {{ booking.room.room_number }} - {{ booking.room.get_room_type_display }}</h4>
+                    <p><i class="fas fa-users"></i> {{ booking.room.capacity }} guests max</p>
+                </div>
+            </div>
+            
+            <div class="booking-info-row">
+                <span class="booking-info-label"><i class="fas fa-calendar-check"></i> Check In</span>
+                <span class="booking-info-value">{{ booking.check_in|date:"M d, Y" }}</span>
+            </div>
+            
+            <div class="booking-info-row">
+                <span class="booking-info-label"><i class="fas fa-calendar-times"></i> Check Out</span>
+                <span class="booking-info-value">{{ booking.check_out|date:"M d, Y" }}</span>
+            </div>
+            
+            <div class="booking-info-row">
+                <span class="booking-info-label"><i class="fas fa-moon"></i> Nights</span>
+                <span class="booking-info-value">{{ booking.nights }}</span>
+            </div>
+            
+            <div class="booking-info-row">
+                <span class="booking-info-label"><i class="fas fa-credit-card"></i> Payment</span>
+                <span class="booking-info-value">
+                    <span class="badge badge-{{ booking.payment_status }}">
+                        {{ booking.get_payment_status_display }}
+                    </span>
+                </span>
+            </div>
+            
+            <div class="booking-price">
+                {{ booking.total_price }} TZS
+            </div>
+        </div>
+        
+        <div class="booking-card-footer">
+            <a href="{% url 'bookings:booking_detail' booking.id %}" class="btn btn-primary btn-sm" style="flex: 1;">
+                <i class="fas fa-eye"></i> View Details
+            </a>
+            
+            {% if booking.status == 'pending' %}
+            <a href="{% url 'bookings:update_booking' booking.id %}" class="btn btn-accent btn-sm">
+                <i class="fas fa-edit"></i>
+            </a>
+            <button class="btn btn-danger btn-sm" onclick="cancelBooking({{ booking.id }})">
+                <i class="fas fa-times"></i>
+            </button>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<!-- Empty State -->
+<div class="empty-state">
+    <i class="fas fa-calendar-times"></i>
+    <h3>No Bookings Found</h3>
+    <p>You haven't made any bookings yet. Start by exploring our available rooms.</p>
+    <a href="{% url 'rooms:room_list' %}" class="btn btn-primary btn-lg">
+        <i class="fas fa-bed"></i> Browse Rooms
+    </a>
+</div>
+{% endif %}
+
+<script>
+    // Filter bookings by status
+    function filterBookings(status) {
+        const cards = document.querySelectorAll('.booking-card');
+        const tabs = document.querySelectorAll('.filter-tab');
+        
+        tabs.forEach(tab => {
+            tab.classList.remove('active');
+            if (tab.textContent.toLowerCase().includes(status)) {
+                tab.classList.add('active');
+            }
+        });
+        
+        cards.forEach(card => {
+            if (status === 'all' || card.dataset.status === status) {
+                card.style.display = '';
+                card.classList.add('animate__animated', 'animate__fadeIn');
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    // Search functionality
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+        const searchTerm = this.value.toLowerCase();
+        const cards = document.querySelectorAll('.booking-card');
+        
+        cards.forEach(card => {
+            const searchText = card.dataset.search.toLowerCase();
+            if (searchText.includes(searchTerm)) {
+                card.style.display = '';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+
+    // Cancel booking
+    function cancelBooking(bookingId) {
+        const modalContent = `
+            <p>Are you sure you want to cancel this booking? This action cannot be undone.</p>
+            <form id="cancelForm" action="/bookings/${bookingId}/cancel/" method="post">
+                {% csrf_token %}
+            </form>
+        `;
+        const modalFooter = `
+            <button class="btn btn-secondary" onclick="closeModal()">No, Keep It</button>
+            <button class="btn btn-danger" onclick="document.getElementById('cancelForm').submit()">Yes, Cancel Booking</button>
+        `;
+        openModal('Cancel Booking', modalContent, modalFooter);
+    }
+
+    // Export to CSV
+    function exportBookings() {
+        const bookings = [];
+        document.querySelectorAll('.booking-card').forEach(card => {
+            bookings.push({
+                reference: card.querySelector('.booking-reference').textContent,
+                status: card.dataset.status,
+                // Add other fields as needed
+            });
+        });
+        
+        // Convert to CSV and download
+        const csv = convertToCSV(bookings);
+        downloadCSV(csv, 'my_bookings.csv');
+    }
+</script>
+{% endblock %}

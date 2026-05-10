@@ -1,0 +1,1606 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if update %}Update{% else %}Book{% endif %} Your Stay{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #0f766e;
+        --primary-light: #14b8a6;
+        --primary-dark: #0a5c55;
+        --primary-soft: rgba(15, 118, 110, 0.1);
+        --accent: #f59e0b;
+        --accent-light: #fbbf24;
+        --accent-dark: #d97706;
+        --success: #10b981;
+        --success-light: #34d399;
+        --danger: #ef4444;
+        --danger-light: #f87171;
+        --warning: #f59e0b;
+        --info: #3b82f6;
+        --gray-50: #f9fafb;
+        --gray-100: #f3f4f6;
+        --gray-200: #e5e7eb;
+        --gray-300: #d1d5db;
+        --gray-400: #9ca3af;
+        --gray-500: #6b7280;
+        --gray-600: #4b5563;
+        --gray-700: #374151;
+        --gray-800: #1f2937;
+        --gray-900: #111827;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        --shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+        --radius-sm: 0.375rem;
+        --radius: 0.5rem;
+        --radius-md: 0.75rem;
+        --radius-lg: 1rem;
+        --radius-xl: 1.5rem;
+        --radius-2xl: 2rem;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .booking-wrapper {
+        max-width: 1000px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Header */
+    .booking-header {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+        padding: 2.5rem;
+        color: white;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .booking-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .booking-header i {
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+        position: relative;
+        z-index: 1;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .booking-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        position: relative;
+        z-index: 1;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .booking-header p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Main Card */
+    .booking-card {
+        background: white;
+        border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
+        padding: 2.5rem;
+        box-shadow: var(--shadow-xl);
+        margin-bottom: 2rem;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    /* Progress Steps */
+    .booking-progress {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 2.5rem;
+        position: relative;
+        padding: 0 1rem;
+    }
+
+    .booking-progress::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 50px;
+        right: 50px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary) 0%, var(--gray-200) 100%);
+        z-index: 1;
+        border-radius: var(--radius-full);
+    }
+
+    .progress-step {
+        position: relative;
+        z-index: 2;
+        background: white;
+        padding: 0 0.5rem;
+        text-align: center;
+        flex: 1;
+    }
+
+    .step-circle {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: white;
+        border: 3px solid var(--gray-200);
+        color: var(--gray-400);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.2rem;
+        margin: 0 auto 0.75rem;
+        transition: all 0.3s ease;
+    }
+
+    .progress-step.active .step-circle {
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        border-color: var(--primary);
+        color: white;
+        transform: scale(1.1);
+        box-shadow: 0 0 20px rgba(15, 118, 110, 0.3);
+    }
+
+    .progress-step.completed .step-circle {
+        background: var(--success);
+        border-color: var(--success);
+        color: white;
+    }
+
+    .step-label {
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--gray-500);
+        transition: color 0.3s ease;
+    }
+
+    .progress-step.active .step-label {
+        color: var(--primary);
+        font-weight: 600;
+    }
+
+    /* Room Preview */
+    .room-preview-card {
+        background: linear-gradient(135deg, var(--primary-soft), white);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        border: 2px solid var(--primary-light);
+        position: relative;
+        overflow: hidden;
+        animation: slideIn 0.5s ease;
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .room-preview-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(15, 118, 110, 0.03) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+
+    .room-preview-content {
+        display: flex;
+        gap: 2rem;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+    }
+
+    @media (max-width: 768px) {
+        .room-preview-content {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+
+    .room-preview-image {
+        width: 150px;
+        height: 150px;
+        border-radius: var(--radius-lg);
+        background-size: cover;
+        background-position: center;
+        border: 4px solid white;
+        box-shadow: var(--shadow-lg);
+        transition: transform 0.3s ease;
+    }
+
+    .room-preview-image:hover {
+        transform: scale(1.05);
+    }
+
+    .room-preview-details {
+        flex: 1;
+    }
+
+    .room-preview-details h3 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--gray-800);
+        margin-bottom: 0.5rem;
+    }
+
+    .room-preview-meta {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .room-preview-meta span {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        color: var(--gray-600);
+        font-size: 0.95rem;
+    }
+
+    .room-preview-meta i {
+        color: var(--primary);
+    }
+
+    .room-preview-price {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--primary);
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+    }
+
+    .room-preview-price small {
+        font-size: 0.875rem;
+        font-weight: 400;
+        color: var(--gray-500);
+    }
+
+    /* Date Warning */
+    .date-warning {
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        border-left: 4px solid var(--warning);
+        border-radius: var(--radius);
+        padding: 1.25rem;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.9; }
+    }
+
+    .date-warning i {
+        font-size: 2rem;
+        color: var(--warning);
+    }
+
+    .date-warning strong {
+        color: var(--gray-800);
+        display: block;
+        margin-bottom: 0.25rem;
+    }
+
+    .date-warning p {
+        color: var(--gray-600);
+    }
+
+    /* Form Sections */
+    .form-section {
+        background: var(--gray-50);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        border: 1px solid var(--gray-200);
+        transition: all 0.3s ease;
+    }
+
+    .form-section:hover {
+        border-color: var(--primary);
+        box-shadow: var(--shadow-md);
+    }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--gray-200);
+    }
+
+    .section-title i {
+        width: 35px;
+        height: 35px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1rem;
+    }
+
+    /* Form Groups */
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+
+    .form-group:last-child {
+        margin-bottom: 0;
+    }
+
+    .form-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        color: var(--gray-700);
+        margin-bottom: 0.75rem;
+        font-size: 0.95rem;
+    }
+
+    .form-label i {
+        color: var(--primary);
+        width: 20px;
+    }
+
+    .form-label .required {
+        color: var(--danger);
+        font-size: 0.75rem;
+        margin-left: 0.25rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        border: 2px solid var(--gray-200);
+        border-radius: var(--radius);
+        font-size: 0.95rem;
+        transition: all 0.3s;
+        background: white;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .form-control:hover {
+        border-color: var(--gray-400);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px var(--primary-soft);
+        transform: translateY(-2px);
+    }
+
+    .form-control.is-invalid {
+        border-color: var(--danger);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ef4444' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='12' y1='8' x2='12' y2='12'%3E%3C/line%3E%3Cline x1='12' y1='16' x2='12.01' y2='16'%3E%3C/line%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 1rem;
+    }
+
+    textarea.form-control {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    select.form-control {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 1rem;
+        padding-right: 2.5rem;
+    }
+
+    .form-text {
+        font-size: 0.75rem;
+        color: var(--gray-500);
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .form-error {
+        font-size: 0.75rem;
+        color: var(--danger);
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        animation: shake 0.5s ease;
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); }
+        20%, 40%, 60%, 80% { transform: translateX(2px); }
+    }
+
+    /* Date Input Styling */
+    input[type="date"].form-control {
+        position: relative;
+        padding-right: 1rem;
+    }
+
+    input[type="date"].form-control::-webkit-calendar-picker-indicator {
+        position: absolute;
+        right: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        opacity: 0.5;
+        transition: opacity 0.3s;
+    }
+
+    input[type="date"].form-control::-webkit-calendar-picker-indicator:hover {
+        opacity: 1;
+    }
+
+    /* Guest Counter */
+    .guest-counter {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.5rem;
+        background: var(--gray-100);
+        border-radius: var(--radius);
+        border: 2px solid var(--gray-200);
+    }
+
+    .guest-counter button {
+        width: 40px;
+        height: 40px;
+        border: none;
+        border-radius: var(--radius);
+        background: white;
+        color: var(--primary);
+        font-size: 1.25rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .guest-counter button:hover:not(:disabled) {
+        background: var(--primary);
+        color: white;
+        transform: scale(1.05);
+    }
+
+    .guest-counter button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .guest-counter input {
+        width: 60px;
+        text-align: center;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border: none;
+        background: transparent;
+    }
+
+    /* Booking Summary */
+    .booking-summary {
+        background: linear-gradient(135deg, #667eea0a, #764ba20a);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        margin-top: 2rem;
+        border: 2px solid var(--primary-light);
+    }
+
+    .summary-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--primary);
+        font-weight: 600;
+        margin-bottom: 1.25rem;
+        font-size: 1.1rem;
+    }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px dashed var(--gray-300);
+    }
+
+    .summary-item:last-child {
+        border-bottom: none;
+    }
+
+    .summary-label {
+        color: var(--gray-600);
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .summary-label i {
+        color: var(--primary);
+        width: 18px;
+    }
+
+    .summary-value {
+        font-weight: 600;
+        color: var(--gray-800);
+    }
+
+    .summary-item.total {
+        margin-top: 0.5rem;
+        padding-top: 1rem;
+        border-top: 2px solid var(--gray-300);
+    }
+
+    .summary-item.total .summary-value {
+        font-size: 1.25rem;
+        color: var(--primary);
+        font-weight: 700;
+    }
+
+    .price-breakdown {
+        margin-top: 1rem;
+        padding: 1rem;
+        background: white;
+        border-radius: var(--radius);
+    }
+
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        color: var(--gray-600);
+    }
+
+    .price-row.total {
+        font-weight: 700;
+        color: var(--primary);
+        border-top: 1px solid var(--gray-200);
+        margin-top: 0.5rem;
+        padding-top: 1rem;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .btn-primary-custom {
+        flex: 2;
+        padding: 1.25rem;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        border: none;
+        border-radius: var(--radius-lg);
+        font-weight: 600;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(15, 118, 110, 0.3);
+    }
+
+    .btn-primary-custom::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.2);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+
+    .btn-primary-custom:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+
+    .btn-primary-custom:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(15, 118, 110, 0.4);
+    }
+
+    .btn-primary-custom:active {
+        transform: translateY(-1px);
+    }
+
+    .btn-primary-custom i {
+        transition: transform 0.3s;
+    }
+
+    .btn-primary-custom:hover i {
+        transform: scale(1.2) rotate(360deg);
+    }
+
+    .btn-secondary-custom {
+        flex: 1;
+        padding: 1.25rem;
+        background: white;
+        color: var(--gray-700);
+        border: 2px solid var(--gray-300);
+        border-radius: var(--radius-lg);
+        font-weight: 600;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        text-decoration: none;
+    }
+
+    .btn-secondary-custom:hover {
+        background: var(--gray-100);
+        border-color: var(--gray-400);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+    }
+
+    .btn-secondary-custom i {
+        transition: transform 0.3s;
+    }
+
+    .btn-secondary-custom:hover i {
+        transform: scale(1.2);
+    }
+
+    /* Cancel Button */
+    .btn-cancel {
+        flex: 1;
+        padding: 1.25rem;
+        background: linear-gradient(135deg, var(--danger), #dc2626);
+        color: white;
+        border: none;
+        border-radius: var(--radius-lg);
+        font-weight: 600;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        text-decoration: none;
+    }
+
+    .btn-cancel:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(220, 38, 38, 0.4);
+    }
+
+    /* Loading State */
+    .btn-primary-custom.loading {
+        pointer-events: none;
+        opacity: 0.8;
+    }
+
+    .btn-primary-custom.loading i {
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    /* Availability Checker */
+    .availability-check {
+        margin-top: 1rem;
+        padding: 1rem;
+        border-radius: var(--radius);
+        background: var(--gray-100);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .availability-check.available {
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        color: #065f46;
+    }
+
+    .availability-check.unavailable {
+        background: linear-gradient(135deg, #fee2e2, #fecaca);
+        color: #991b1b;
+    }
+
+    .availability-check i {
+        font-size: 1.5rem;
+    }
+
+    /* Tooltips */
+    .help-tooltip {
+        position: relative;
+        display: inline-block;
+        margin-left: 0.5rem;
+        color: var(--gray-400);
+        cursor: help;
+    }
+
+    .help-tooltip:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .tooltip-text {
+        visibility: hidden;
+        opacity: 0;
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%) translateY(-10px);
+        background: var(--gray-800);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: var(--radius);
+        font-size: 0.85rem;
+        white-space: nowrap;
+        z-index: 100;
+        transition: all 0.3s;
+        pointer-events: none;
+    }
+
+    .tooltip-text::after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        border-width: 5px;
+        border-style: solid;
+        border-color: var(--gray-800) transparent transparent transparent;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .booking-card {
+            padding: 1.5rem;
+        }
+
+        .booking-progress {
+            display: none;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn-primary-custom, .btn-secondary-custom, .btn-cancel {
+            width: 100%;
+        }
+
+        .room-preview-meta {
+            justify-content: center;
+        }
+
+        .room-preview-price {
+            justify-content: center;
+        }
+    }
+
+    /* Toast Notifications */
+    .toast {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 1rem 1.5rem;
+        background: white;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-xl);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        z-index: 9999;
+        animation: slideInRight 0.3s ease;
+        border-left: 4px solid var(--success);
+    }
+
+    .toast.error {
+        border-left-color: var(--danger);
+    }
+
+    @keyframes slideInRight {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    @keyframes slideOutRight {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+    }
+
+    /* Print Styles */
+    @media print {
+        .booking-header,
+        .action-buttons,
+        .form-section {
+            break-inside: avoid;
+        }
+    }
+
+    /* Modal */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-container {
+        background: white;
+        border-radius: var(--radius-lg);
+        width: 90%;
+        max-width: 500px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: var(--shadow-xl);
+        animation: slideUp 0.3s ease;
+    }
+
+    .modal-header {
+        background: var(--danger);
+        color: white;
+        padding: 1.5rem;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.5rem;
+        cursor: pointer;
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+    }
+
+    .modal-footer {
+        padding: 1.5rem;
+        border-top: 1px solid var(--gray-200);
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="booking-wrapper">
+    <!-- Header -->
+    <div class="booking-header">
+        <i class="fas {% if update %}fa-edit{% else %}fa-calendar-plus{% endif %}"></i>
+        <h1>{% if update %}Update Your Booking{% else %}Book Your Room{% endif %}</h1>
+        <p>{% if update %}Modify your booking details below{% else %}Fill in the details to complete your reservation{% endif %}</p>
+    </div>
+
+    <!-- Main Card -->
+    <div class="booking-card">
+        <!-- Room Preview Section -->
+        {% if form.initial.room or form.instance.room %}
+        {% with room=form.initial.room|default:form.instance.room %}
+        <div class="room-preview-card">
+            <div class="room-preview-content">
+                <div class="room-preview-image" style="background-image: url('{% if room.image %}{{ room.image.url }}{% else %}https://via.placeholder.com/150x150?text=No+Image{% endif %}')"></div>
+                <div class="room-preview-details">
+                    <h3>Room {{ room.room_number }} - {{ room.get_room_type_display }}</h3>
+                    <div class="room-preview-meta">
+                        <span><i class="fas fa-users"></i> Capacity: {{ room.capacity }} guests</span>
+                        <span><i class="fas fa-wifi"></i> Free WiFi</span>
+                    </div>
+                    <p class="room-description">{{ room.description|truncatechars:150 }}</p>
+                    <div class="room-preview-price">
+                        {{ room.price_per_night }} <small>TZS / night</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endwith %}
+        {% endif %}
+
+        <!-- Date Warning for Updates -->
+        {% if update %}
+        <div class="date-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            <div>
+                <strong>Important Note:</strong>
+                <p>Changing dates may affect availability and price. Please check availability before updating.</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Booking Form -->
+        <form method="post" id="bookingForm" novalidate>
+            {% csrf_token %}
+
+            <!-- Dates Section -->
+            <div class="form-section">
+                <div class="section-title">
+                    <i class="fas fa-calendar-alt"></i>
+                    Stay Dates
+                </div>
+
+                <div class="form-row">
+                    {% for field in form %}
+                        {% if field.name == 'check_in' or field.name == 'check_out' %}
+                        <div class="form-group">
+                            <label class="form-label" for="{{ field.id_for_label }}">
+                                <i class="fas fa-{% if field.name == 'check_in' %}sign-in-alt{% else %}sign-out-alt{% endif %}"></i>
+                                {{ field.label }}
+                                {% if field.field.required %}<span class="required">*</span>{% endif %}
+                                <span class="help-tooltip">
+                                    <i class="fas fa-question-circle"></i>
+                                    <span class="tooltip-text">{% if field.name == 'check_in' %}Select your arrival date{% else %}Select your departure date{% endif %}</span>
+                                </span>
+                            </label>
+                            {{ field }}
+                            {% if field.help_text %}
+                            <small class="form-text">{{ field.help_text }}</small>
+                            {% endif %}
+                            {% if field.errors %}
+                            <div class="form-error">
+                                <i class="fas fa-exclamation-circle"></i>
+                                {{ field.errors.0 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <!-- Availability Check (dynamic) -->
+                <div id="availabilityCheck" class="availability-check" style="display: none;">
+                    <i class="fas fa-info-circle"></i>
+                    <span id="availabilityMessage"></span>
+                </div>
+            </div>
+
+            <!-- Guest Information Section -->
+            <div class="form-section">
+                <div class="section-title">
+                    <i class="fas fa-users"></i>
+                    Guest Information
+                </div>
+
+                {% for field in form %}
+                    {% if field.name == 'guests_count' %}
+                    <div class="form-group">
+                        <label class="form-label" for="{{ field.id_for_label }}">
+                            <i class="fas fa-user-friends"></i>
+                            {{ field.label }}
+                            {% if field.field.required %}<span class="required">*</span>{% endif %}
+                        </label>
+                        <div class="guest-counter">
+                            <button type="button" onclick="changeGuests(-1)" id="guestMinus" {% if form.guests_count.value <= 1 %}disabled{% endif %}>-</button>
+                            <input type="number" name="{{ field.name }}" id="{{ field.id_for_label }}" value="{{ form.guests_count.value|default:'1' }}" min="1" max="{{ room.capacity }}" readonly>
+                            <button type="button" onclick="changeGuests(1)" id="guestPlus" {% if form.guests_count.value >= room.capacity %}disabled{% endif %}>+</button>
+                        </div>
+                        {% if field.help_text %}
+                        <small class="form-text">{{ field.help_text }}</small>
+                        {% endif %}
+                        {% if field.errors %}
+                        <div class="form-error">
+                            <i class="fas fa-exclamation-circle"></i>
+                            {{ field.errors.0 }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <!-- Hidden Fields -->
+            {% for field in form %}
+                {% if field.name == 'room' %}
+                    {{ field }}
+                {% endif %}
+            {% endfor %}
+
+            <!-- Enhanced Booking Summary -->
+            <div class="booking-summary">
+                <div class="summary-title">
+                    <i class="fas fa-receipt"></i>
+                    Booking Summary
+                </div>
+                
+                <div class="summary-item">
+                    <span class="summary-label"><i class="fas fa-tag"></i> Room Type</span>
+                    <span class="summary-value" id="summaryRoomType">
+                        {% if form.initial.room %}{{ form.initial.room.get_room_type_display }}{% else %}-{% endif %}
+                    </span>
+                </div>
+                
+                <div class="summary-item">
+                    <span class="summary-label"><i class="fas fa-sign-in-alt"></i> Check In</span>
+                    <span class="summary-value" id="summaryCheckIn">-</span>
+                </div>
+                
+                <div class="summary-item">
+                    <span class="summary-label"><i class="fas fa-sign-out-alt"></i> Check Out</span>
+                    <span class="summary-value" id="summaryCheckOut">-</span>
+                </div>
+                
+                <div class="summary-item">
+                    <span class="summary-label"><i class="fas fa-moon"></i> Nights</span>
+                    <span class="summary-value" id="summaryNights">0</span>
+                </div>
+                
+                <div class="summary-item">
+                    <span class="summary-label"><i class="fas fa-users"></i> Guests</span>
+                    <span class="summary-value" id="summaryGuests">{{ form.guests_count.value|default:"1" }}</span>
+                </div>
+
+                <!-- Price Breakdown -->
+                <div class="price-breakdown">
+                    <div class="price-row">
+                        <span>Room Rate (per night)</span>
+                        <span id="ratePerNight">{% if form.initial.room %}{{ form.initial.room.price_per_night }}{% else %}0{% endif %} TZS</span>
+                    </div>
+                    <div class="price-row">
+                        <span>Number of Nights</span>
+                        <span id="nightsCount">0</span>
+                    </div>
+                    
+                    <div class="price-row total">
+                        <span>Total</span>
+                        <span id="totalPrice">0 TZS</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button type="submit" class="btn-primary-custom" id="submitBtn">
+                    <i class="fas fa-check-circle"></i>
+                    <span>{% if update %}Update Booking{% else %}Book Now{% endif %}</span>
+                </button>
+                
+                <!-- {% if update %}
+                <button type="button" class="btn-cancel" onclick="openCancelModal({{ form.instance.id }})">
+                    <i class="fas fa-times-circle"></i>
+                    <span>Cancel Booking</span>
+                </button>
+                {% endif %}
+                 -->
+                <a href="javascript:history.back()" class="btn-secondary-custom">
+                    <i class="fas fa-times"></i>
+                    <span>Go Back</span>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Cancel Booking Modal -->
+<div class="modal-overlay" id="cancelModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3><i class="fas fa-exclamation-triangle"></i> Cancel Booking</h3>
+            <button class="modal-close" onclick="closeCancelModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to cancel this booking?</p>
+            <p class="text-danger" style="color: var(--danger); font-weight: 600;">This action cannot be undone.</p>
+            
+            <div class="form-group">
+                <label for="cancelReason">Reason for cancellation (optional)</label>
+                <textarea class="form-control" id="cancelReason" rows="3" placeholder="Tell us why you're cancelling..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary-custom" onclick="closeCancelModal()" style="padding: 0.75rem 1.5rem;">No, Keep Booking</button>
+            <button class="btn-cancel" onclick="submitCancel()" style="padding: 0.75rem 1.5rem;" id="cancelBtn">Yes, Cancel Booking</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Get room data
+        const roomPrice = {% if form.initial.room %}{{ form.initial.room.price_per_night }}{% else %}0{% endif %};
+        const maxGuests = {% if form.initial.room %}{{ form.initial.room.capacity }}{% else %}10{% endif %};
+        const bookingId = {% if form.instance.id %}{{ form.instance.id }}{% else %}null{% endif %};
+        
+        // Get form elements
+        const checkIn = document.getElementById('{{ form.check_in.id_for_label }}');
+        const checkOut = document.getElementById('{{ form.check_out.id_for_label }}');
+        const guestInput = document.getElementById('{{ form.guests_count.id_for_label }}');
+        const guestMinus = document.getElementById('guestMinus');
+        const guestPlus = document.getElementById('guestPlus');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        // Price display elements
+        const nightsDisplay = document.getElementById('nightsCount');
+        const totalDisplay = document.getElementById('totalPrice');
+        const summaryNights = document.getElementById('summaryNights');
+        const summaryCheckIn = document.getElementById('summaryCheckIn');
+        const summaryCheckOut = document.getElementById('summaryCheckOut');
+        const summaryGuests = document.getElementById('summaryGuests');
+
+        // Calculate nights between dates
+        function calculateNights(startDate, endDate) {
+            if (!startDate || !endDate) return 0;
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            const diffTime = Math.abs(end - start);
+            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        }
+
+        // Format date for display
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                weekday: 'short', 
+                month: 'short', 
+                day: 'numeric',
+                year: 'numeric'
+            });
+        }
+
+        // Update price and summary
+        function updatePrice() {
+            const checkInValue = checkIn ? checkIn.value : null;
+            const checkOutValue = checkOut ? checkOut.value : null;
+            const guests = guestInput ? parseInt(guestInput.value) || 1 : 1;
+            
+            // Update summary displays
+            if (summaryCheckIn) summaryCheckIn.textContent = formatDate(checkInValue);
+            if (summaryCheckOut) summaryCheckOut.textContent = formatDate(checkOutValue);
+            if (summaryGuests) summaryGuests.textContent = guests;
+            
+            if (checkInValue && checkOutValue) {
+                const nights = calculateNights(checkInValue, checkOutValue);
+                
+                if (nights > 0) {
+                    // Update nights displays
+                    if (nightsDisplay) nightsDisplay.textContent = nights;
+                    if (summaryNights) summaryNights.textContent = nights;
+                    
+                    // Calculate prices
+                    const total = roomPrice * nights;
+                    
+                    // Update displays with proper formatting
+                    if (totalDisplay) {
+                        totalDisplay.textContent = total.toLocaleString() + ' TZS';
+                    }
+                    
+                    // Check availability
+                    checkAvailability(checkInValue, checkOutValue);
+                }
+            } else {
+                // Reset displays if dates are missing
+                if (nightsDisplay) nightsDisplay.textContent = '0';
+                if (summaryNights) summaryNights.textContent = '0';
+                if (totalDisplay) totalDisplay.textContent = '0 TZS';
+            }
+        }
+
+        // Guest counter functionality
+        window.changeGuests = function(delta) {
+            if (!guestInput) return;
+            const currentValue = parseInt(guestInput.value) || 1;
+            const newValue = currentValue + delta;
+            
+            if (newValue >= 1 && newValue <= maxGuests) {
+                guestInput.value = newValue;
+                if (summaryGuests) summaryGuests.textContent = newValue;
+                if (guestMinus) guestMinus.disabled = newValue <= 1;
+                if (guestPlus) guestPlus.disabled = newValue >= maxGuests;
+                updatePrice();
+            }
+        };
+
+        // Initialize guest controls
+        if (guestInput) {
+            const currentValue = parseInt(guestInput.value) || 1;
+            if (guestMinus) guestMinus.disabled = currentValue <= 1;
+            if (guestPlus) guestPlus.disabled = currentValue >= maxGuests;
+        }
+
+        // Set up event listeners for date inputs
+        if (checkIn) {
+            const today = new Date().toISOString().split('T')[0];
+            checkIn.setAttribute('min', today);
+            
+            checkIn.addEventListener('change', function() {
+                if (checkOut) {
+                    const minCheckOut = this.value;
+                    checkOut.setAttribute('min', minCheckOut);
+                    if (checkOut.value && checkOut.value < minCheckOut) {
+                        checkOut.value = minCheckOut;
+                    }
+                }
+                updatePrice();
+            });
+        }
+
+        if (checkOut) {
+            checkOut.addEventListener('change', updatePrice);
+        }
+
+        // Check room availability
+        function checkAvailability(checkIn, checkOut, callback) {
+            const roomId = {% if form.initial.room %}{{ form.initial.room.id }}{% else %}null{% endif %};
+            if (!roomId) {
+                if (callback) callback(false);
+                return;
+            }
+            
+            // For updates, we need to pass the booking ID to exclude current booking
+            let url = `/rooms/${roomId}/check-availability/?check_in=${checkIn}&check_out=${checkOut}`;
+            {% if update %}
+            url += `&exclude_booking={{ form.instance.id }}`;
+            {% endif %}
+            
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    const availabilityDiv = document.getElementById('availabilityCheck');
+                    const messageSpan = document.getElementById('availabilityMessage');
+                    
+                    if (data.available) {
+                        availabilityDiv.className = 'availability-check available';
+                        messageSpan.innerHTML = '<i class="fas fa-check-circle"></i> Room is available for selected dates!';
+                        availabilityDiv.style.display = 'flex';
+                        if (callback) callback(true);
+                    } else {
+                        availabilityDiv.className = 'availability-check unavailable';
+                        messageSpan.innerHTML = '<i class="fas fa-times-circle"></i> Room is not available for selected dates. Please choose different dates.';
+                        availabilityDiv.style.display = 'flex';
+                        if (callback) callback(false);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking availability:', error);
+                    if (callback) callback(false);
+                });
+        }
+
+        // Set default dates
+        function setDefaultDates() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlCheckIn = urlParams.get('check_in');
+            const urlCheckOut = urlParams.get('check_out');
+            
+            {% if update %}
+            // For update, use existing booking dates
+            if (checkIn && !checkIn.value) {
+                checkIn.value = "{{ booking.check_in|date:'Y-m-d' }}";
+            }
+            if (checkOut && !checkOut.value) {
+                checkOut.value = "{{ booking.check_out|date:'Y-m-d' }}";
+            }
+            {% else %}
+            if (checkIn && urlCheckIn) {
+                checkIn.value = urlCheckIn;
+            } else if (checkIn && !checkIn.value) {
+                const today = new Date().toISOString().split('T')[0];
+                checkIn.value = today;
+            }
+            
+            if (checkOut && urlCheckOut) {
+                checkOut.value = urlCheckOut;
+            } else if (checkOut && !checkOut.value && checkIn && checkIn.value) {
+                const tomorrow = new Date(checkIn.value);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                checkOut.value = tomorrow.toISOString().split('T')[0];
+            }
+            {% endif %}
+        }
+
+        // Initialize
+        setDefaultDates();
+        updatePrice();
+
+        // Form validation
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            const checkInValue = checkIn ? checkIn.value : null;
+            const checkOutValue = checkOut ? checkOut.value : null;
+            
+            if (!checkInValue || !checkOutValue) {
+                e.preventDefault();
+                showToast('Please select check-in and check-out dates', 'error');
+                return;
+            }
+            
+            const nights = calculateNights(checkInValue, checkOutValue);
+            if (nights <= 0) {
+                e.preventDefault();
+                showToast('Check-out date must be after check-in date', 'error');
+                return;
+            }
+            
+            {% if update %}
+            // For update, check if dates have changed and availability
+            const originalCheckIn = "{{ booking.check_in|date:'Y-m-d' }}";
+            const originalCheckOut = "{{ booking.check_out|date:'Y-m-d' }}";
+            
+            if (checkInValue !== originalCheckIn || checkOutValue !== originalCheckOut) {
+                e.preventDefault(); // Prevent immediate submission
+                // Show availability check before submitting
+                checkAvailability(checkInValue, checkOutValue, function(isAvailable) {
+                    if (!isAvailable) {
+                        showToast('Room is not available for the selected dates', 'error');
+                        return;
+                    }
+                    // Proceed with submission
+                    submitBtn.classList.add('loading');
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                    document.getElementById('bookingForm').submit();
+                });
+                return;
+            }
+            {% endif %}
+            
+            // Loading state for new booking or unchanged dates
+            submitBtn.classList.add('loading');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        });
+
+        // Toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOutRight 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+S to save
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                if (!submitBtn.disabled) {
+                    submitBtn.click();
+                }
+            }
+            
+            // Esc to cancel
+            if (e.key === 'Escape') {
+                window.history.back();
+            }
+        });
+
+        // Save button tooltip
+        submitBtn.title = 'Press Ctrl+S to submit';
+    });
+
+    // ========== CANCEL BOOKING FUNCTIONS ==========
+    
+    // CSRF Token helper
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    const csrftoken = getCookie('csrftoken');
+
+    function openCancelModal(bookingId) {
+        document.getElementById('cancelModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeCancelModal() {
+        document.getElementById('cancelModal').classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
+
+    function submitCancel() {
+        const bookingId = {% if form.instance.id %}{{ form.instance.id }}{% else %}null{% endif %};
+        const reason = document.getElementById('cancelReason')?.value || '';
+        
+        if (!bookingId) {
+            showToast('Booking ID not found', 'error');
+            return;
+        }
+        
+        const cancelBtn = document.getElementById('cancelBtn');
+        const originalText = cancelBtn.innerHTML;
+        cancelBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        cancelBtn.disabled = true;
+        
+        fetch(`/bookings/api/${bookingId}/cancel/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ 
+                reason: reason
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(err => { 
+                    throw new Error(err.error || 'Server error'); 
+                });
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                showToast(data.message || 'Booking cancelled successfully', 'success');
+                setTimeout(() => {
+                    // Redirect based on user type
+                    {% if user.profile.user_type == 'staff' %}
+                        window.location.href = "{% url 'bookings:staff_bookings_list' %}";
+                    {% else %}
+                        window.location.href = "{% url 'bookings:my_bookings' %}";
+                    {% endif %}
+                }, 1500);
+            } else {
+                showToast(data.error || 'Failed to cancel booking', 'error');
+                cancelBtn.innerHTML = originalText;
+                cancelBtn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast(error.message || 'An error occurred', 'error');
+            cancelBtn.innerHTML = originalText;
+            cancelBtn.disabled = false;
+        });
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('cancelModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeCancelModal();
+        }
+    });
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeCancelModal();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,645 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Manage All Bookings - Staff{% endblock %}
+
+{% block extra_css %}
+<style>
+    .staff-bookings-wrapper {
+        padding: 1.5rem 0;
+        animation: fadeIn 0.5s ease;
+    }
+
+    /* Header */
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 30px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+    }
+
+    .page-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .page-header h1 i {
+        background: rgba(255,255,255,0.2);
+        padding: 0.5rem;
+        border-radius: 15px;
+    }
+
+    .page-header p {
+        opacity: 0.95;
+        font-size: 1.1rem;
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1.2rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.2rem;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        border: 1px solid #e5e7eb;
+        text-align: center;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 35px rgba(102,126,234,0.15);
+        border-color: #667eea;
+    }
+
+    .stat-card .stat-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.3rem;
+    }
+
+    .stat-card .stat-label {
+        color: #6b7280;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    /* Filter Section */
+    .filter-section {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    }
+
+    .filter-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        align-items: end;
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: flex-end;
+    }
+
+    /* Table Styles */
+    .table-container {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        overflow-x: auto;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1200px;
+    }
+
+    .table thead th {
+        padding: 1rem;
+        text-align: left;
+        border-bottom: 3px solid transparent;
+        border-image: linear-gradient(90deg, #667eea, #764ba2);
+        border-image-slice: 1;
+        color: #4b5563;
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .table tbody td {
+        padding: 1rem;
+        border-bottom: 1px solid #e5e7eb;
+        color: #4b5563;
+        vertical-align: middle;
+    }
+
+    .table tbody tr {
+        transition: background-color 0.3s ease;
+    }
+
+    .table tbody tr:hover {
+        background: linear-gradient(135deg, #667eea08, #764ba208);
+    }
+
+    .booking-ref {
+        font-family: monospace;
+        font-weight: 600;
+        color: #667eea;
+        background: #e0e7ff;
+        padding: 0.3rem 0.8rem;
+        border-radius: 8px;
+        display: inline-block;
+    }
+
+    .guest-info {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    .guest-avatar {
+        width: 35px;
+        height: 35px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+    }
+
+    .status-badge {
+        padding: 0.4rem 1rem;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .status-badge.pending {
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        color: #92400e;
+    }
+
+    .status-badge.confirmed {
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        color: #065f46;
+    }
+
+    .status-badge.checked_in {
+        background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+        color: #1e40af;
+    }
+
+    .status-badge.checked_out {
+        background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+        color: #1f2937;
+    }
+
+    .status-badge.cancelled {
+        background: linear-gradient(135deg, #fee2e2, #fecaca);
+        color: #991b1b;
+    }
+
+    .payment-badge {
+        padding: 0.3rem 0.8rem;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .payment-badge.paid {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .payment-badge.unpaid {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .payment-badge.partial {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.3rem;
+    }
+
+    .btn-action {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: none;
+        background: #f3f4f6;
+        color: #6b7280;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-2px);
+    }
+
+    .btn-action.view:hover {
+        background: #667eea;
+        color: white;
+    }
+
+    .btn-action.checkin:hover {
+        background: #10b981;
+        color: white;
+    }
+
+    .btn-action.checkout:hover {
+        background: #f59e0b;
+        color: white;
+    }
+
+    .btn-action.payment:hover {
+        background: #8b5cf6;
+        color: white;
+    }
+
+    .btn-action.cancel:hover {
+        background: #ef4444;
+        color: white;
+    }
+
+    /* Pagination */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .page-link {
+        display: block;
+        padding: 0.6rem 1rem;
+        border-radius: 10px;
+        background: white;
+        color: #6b7280;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: 1px solid #e5e7eb;
+    }
+
+    .page-link:hover {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+        transform: translateY(-2px);
+    }
+
+    .page-item.active .page-link {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border-color: transparent;
+    }
+
+    .page-item.disabled .page-link {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        color: #cbd5e1;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state p {
+        color: #64748b;
+        margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .filter-form {
+            grid-template-columns: 1fr;
+        }
+        
+        .filter-actions {
+            justify-content: stretch;
+        }
+        
+        .filter-actions .btn {
+            flex: 1;
+        }
+        
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 576px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="staff-bookings-wrapper">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>
+            <i class="fas fa-calendar-alt"></i>
+            Manage All Bookings
+        </h1>
+        <p>
+            <i class="fas fa-user-shield"></i>
+            Staff Dashboard - View and manage all hotel bookings
+        </p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_bookings }}</div>
+            <div class="stat-label">Total Bookings</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">TZS {{ total_revenue|floatformat:0|intcomma }}</div>
+            <div class="stat-label">Total Revenue</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ pending_count }}</div>
+            <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ confirmed_count }}</div>
+            <div class="stat-label">Confirmed</div>
+        </div>
+       
+        <div class="stat-card">
+            <div class="stat-value">{{ checked_out_count }}</div>
+            <div class="stat-label">Checked Out</div>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <form method="get" class="filter-form">
+            <div class="form-group">
+                <label class="form-label">Search</label>
+                <input type="text" class="form-control" name="search" value="{{ search_query }}" placeholder="Reference, guest, room...">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Status</label>
+                <select class="form-control" name="status">
+                    <option value="">All Status</option>
+                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                    <option value="checked_in" {% if status_filter == 'checked_in' %}selected{% endif %}>Checked In</option>
+                    <option value="checked_out" {% if status_filter == 'checked_out' %}selected{% endif %}>Checked Out</option>
+                    <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Payment</label>
+                <select class="form-control" name="payment">
+                    <option value="">All Payments</option>
+                    <option value="paid" {% if payment_filter == 'paid' %}selected{% endif %}>Paid</option>
+                    <option value="unpaid" {% if payment_filter == 'unpaid' %}selected{% endif %}>Unpaid</option>
+                    <option value="partial" {% if payment_filter == 'partial' %}selected{% endif %}>Partial</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">From Date</label>
+                <input type="date" class="form-control" name="date_from" value="{{ date_from }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">To Date</label>
+                <input type="date" class="form-control" name="date_to" value="{{ date_to }}">
+            </div>
+            
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-filter"></i> Apply
+                </button>
+                <a href="{% url 'bookings:staff_bookings_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Clear
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Bookings Table -->
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Guest</th>
+                    <th>Room</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                    <th>Nights</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td>
+                        <span class="booking-ref">#{{ booking.booking_reference }}</span>
+                    </td>
+                    <td>
+                        <div class="guest-info">
+                            <div class="guest-avatar">
+                                {{ booking.guest.username|first|upper }}
+                            </div>
+                            <div>
+                                {{ booking.guest.get_full_name|default:booking.guest.username }}
+                                <small class="d-block text-muted">{{ booking.guest.email }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <strong>Room {{ booking.room.room_number }}</strong>
+                        <small class="d-block text-muted">{{ booking.room.get_room_type_display }}</small>
+                    </td>
+                    <td>{{ booking.check_in|date:"M d, Y" }}</td>
+                    <td>{{ booking.check_out|date:"M d, Y" }}</td>
+                    <td>{{ booking.nights }}</td>
+                    <td>
+                        <strong>TZS {{ booking.total_price|floatformat:0|intcomma }}</strong>
+                    </td>
+                    <td>
+                        <span class="status-badge {{ booking.status }}">
+                            <i class="fas 
+                                {% if booking.status == 'confirmed' %}fa-check-circle
+                                {% elif booking.status == 'pending' %}fa-clock
+                                {% elif booking.status == 'checked_in' %}fa-sign-in-alt
+                                {% elif booking.status == 'checked_out' %}fa-sign-out-alt
+                                {% elif booking.status == 'cancelled' %}fa-times-circle
+                                {% endif %}">
+                            </i>
+                            {{ booking.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="payment-badge {{ booking.payment_status }}">
+                            <i class="fas 
+                                {% if booking.payment_status == 'paid' %}fa-check-circle
+                                {% elif booking.payment_status == 'partial' %}fa-adjust
+                                {% else %}fa-exclamation-circle{% endif %}">
+                            </i>
+                            {{ booking.get_payment_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{% url 'bookings:booking_detail' booking.id %}" class="btn-action view" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            {% if booking.status != 'checked_in' and booking.status != 'checked_out' and booking.status != 'cancelled' %}
+                            <button class="btn-action checkin" title="Check In" onclick="processCheckIn('{{ booking.id }}')">
+                                <i class="fas fa-sign-in-alt"></i>
+                            </button>
+                            {% endif %}
+                            {% if booking.status == 'checked_in' %}
+                            <button class="btn-action checkout" title="Check Out" onclick="processCheckOut('{{ booking.id }}')">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                            {% endif %}
+                            {% if booking.payment_status != 'paid' %}
+                            <button class="btn-action payment" title="Process Payment" onclick="processPayment('{{ booking.id }}')">
+    <i class="fas fa-credit-card"></i>
+</button>
+                            {% endif %}
+                            {% if booking.status != 'cancelled' and booking.status != 'checked_out' %}
+                            <button class="btn-action cancel" title="Cancel Booking" onclick="cancelBooking('{{ booking.id }}')">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="10" class="empty-state">
+                        <i class="fas fa-calendar-times"></i>
+                        <p>No bookings found matching your criteria.</p>
+                        <a href="{% url 'bookings:staff_bookings_list' %}" class="btn btn-primary">
+                            <i class="fas fa-redo"></i> Reset Filters
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <ul class="pagination">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page=1{% if status_filter %}&status={{ status_filter }}{% endif %}{% if payment_filter %}&payment={{ payment_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">
+                <i class="fas fa-angle-double-left"></i>
+            </a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if payment_filter %}&payment={{ payment_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">
+                <i class="fas fa-angle-left"></i>
+            </a>
+        </li>
+        {% endif %}
+
+        {% for num in paginator.page_range %}
+            {% if page_obj.number == num %}
+            <li class="page-item active">
+                <span class="page-link">{{ num }}</span>
+            </li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ num }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if payment_filter %}&payment={{ payment_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">{{ num }}</a>
+            </li>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if payment_filter %}&payment={{ payment_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">
+                <i class="fas fa-angle-right"></i>
+            </a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ paginator.num_pages }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if payment_filter %}&payment={{ payment_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">
+                <i class="fas fa-angle-double-right"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+    {% endif %}
+</div>
+
+<script>
+    function processCheckIn(bookingId) {
+        if (confirm('Are you sure you want to check in this guest?')) {
+            window.location.href = `/bookings/${bookingId}/check-in-out/?action=check_in`;
+        }
+    }
+
+    function processCheckOut(bookingId) {
+        if (confirm('Are you sure you want to check out this guest?')) {
+            window.location.href = `/bookings/${bookingId}/check-in-out/?action=check_out`;
+        }
+    }
+
+    function processPayment(bookingId) {
+        // Use the correct URL pattern name
+        window.location.href = `/bookings/${bookingId}/payment/`;
+    }
+
+    function processCheckIn(bookingId) {
+        if (confirm('Are you sure you want to check in this guest?')) {
+            window.location.href = `/bookings/${bookingId}/check-in-out/?action=check_in`;
+        }
+    }
+
+    
+
+    function cancelBooking(bookingId) {
+        if (confirm('Are you sure you want to cancel this booking? This action cannot be undone.')) {
+            window.location.href = `/bookings/${bookingId}/cancel/`;
+        }
+    }
+
+   
+</script>
+{% endblock %}

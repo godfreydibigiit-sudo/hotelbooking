@@ -1,0 +1,232 @@
+/* static/admin/css/custom_admin.css */
+
+/* Custom Teal Color Scheme */
+:root {
+    --teal: #008080;
+    --teal-light: #20B2AA;
+    --teal-dark: #006666;
+    --teal-soft: rgba(0, 128, 128, 0.1);
+    --warm: #FF7F50;
+    --warm-light: #FFA07A;
+    --warm-dark: #E67E22;
+}
+
+/* Navbar Styling */
+.navbar-teal {
+    background: linear-gradient(135deg, var(--teal), var(--teal-dark)) !important;
+}
+
+.navbar-teal .navbar-brand {
+    color: white !important;
+    font-weight: 600;
+}
+
+/* Sidebar Styling */
+.sidebar-dark-teal {
+    background: linear-gradient(135deg, #1a2a3a, #0f1a24) !important;
+}
+
+.sidebar-dark-teal .nav-sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.8);
+    transition: all 0.3s ease;
+}
+
+.sidebar-dark-teal .nav-sidebar .nav-link:hover {
+    background: var(--teal) !important;
+    color: white;
+    transform: translateX(5px);
+}
+
+.sidebar-dark-teal .nav-sidebar .nav-link.active {
+    background: var(--teal) !important;
+    color: white;
+    box-shadow: 0 4px 10px rgba(0, 128, 128, 0.3);
+}
+
+/* Card Styling */
+.card {
+    border-radius: 10px !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05) !important;
+    border: 1px solid rgba(0, 0, 0, 0.05) !important;
+}
+
+.card-header {
+    background: linear-gradient(135deg, var(--teal-soft), transparent) !important;
+    border-bottom: 2px solid var(--teal) !important;
+    font-weight: 600;
+}
+
+/* Button Styling */
+.btn-primary {
+    background: linear-gradient(135deg, var(--teal), var(--teal-light)) !important;
+    border: none !important;
+    box-shadow: 0 4px 10px rgba(0, 128, 128, 0.2) !important;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 128, 128, 0.3) !important;
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, var(--warm), var(--warm-light)) !important;
+    border: none !important;
+    color: white !important;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #10B981, #059669) !important;
+    border: none !important;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #EF4444, #DC2626) !important;
+    border: none !important;
+}
+
+/* Table Styling */
+.table thead th {
+    background: linear-gradient(135deg, var(--teal-soft), transparent);
+    color: var(--teal);
+    font-weight: 600;
+    border-bottom: 2px solid var(--teal);
+}
+
+.table tbody tr:hover {
+    background: var(--teal-soft);
+}
+
+/* Status Badges */
+.badge-success {
+    background: linear-gradient(135deg, #10B981, #059669);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+}
+
+.badge-warning {
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+}
+
+.badge-danger {
+    background: linear-gradient(135deg, #EF4444, #DC2626);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+}
+
+.badge-info {
+    background: linear-gradient(135deg, #3B82F6, #2563EB);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+}
+
+/* Form Styling */
+.form-control {
+    border-radius: 8px !important;
+    border: 2px solid #E5E7EB !important;
+    padding: 0.6rem 1rem !important;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    border-color: var(--teal) !important;
+    box-shadow: 0 0 0 3px var(--teal-soft) !important;
+}
+
+/* Login Page Styling */
+.login-box {
+    border-radius: 20px !important;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1) !important;
+}
+
+.login-logo {
+    background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.login-logo b {
+    color: white;
+    font-size: 1.5rem;
+}
+
+/* Dashboard Cards */
+.small-box {
+    border-radius: 15px !important;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05) !important;
+    transition: all 0.3s ease;
+}
+
+.small-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 128, 128, 0.2) !important;
+}
+
+.small-box .icon {
+    transition: all 0.3s ease;
+}
+
+.small-box:hover .icon {
+    transform: scale(1.1) rotate(5deg);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #F3F4F6;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, var(--teal), var(--teal-light));
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--teal-dark);
+}
+
+/* Animation for notifications */
+.alert {
+    animation: slideIn 0.5s ease;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Loading Spinner */
+.spinner-border {
+    color: var(--teal);
+}
+
+/* Print Styles */
+@media print {
+    .main-header,
+    .main-sidebar,
+    .btn,
+    .no-print {
+        display: none !important;
+    }
+    
+    .content-wrapper {
+        margin-left: 0 !important;
+    }
+}
